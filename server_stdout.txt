@@ -1099,3 +1099,18 @@ API Error: TypeError: error.code?.startsWith is not a function
 [GET] /events
 [GET] /testimonials/all
 [GET] /submissions
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /testimonials
+[GET] /events
+[2026-02-18T01:58:31.689Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[GET] /testimonials
+[GET] /events
+[2026-02-18T01:58:31.997Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
