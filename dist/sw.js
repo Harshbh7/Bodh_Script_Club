@@ -88,7 +88,7 @@ define(['./workbox-ca84f546'], (function (workbox) { 'use strict';
     "revision": "793bc151fbe858edba75226d01c075d3"
   }, {
     "url": "JoinNow.png",
-    "revision": "295b0ac73ab7686a51d3c55d13dccc82"
+    "revision": "4ac5d7c1620054e95682f55173dd992f"
   }, {
     "url": "assets/workbox-window.prod.es5.CLYUWRvB.js",
     "revision": null
