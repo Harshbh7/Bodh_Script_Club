@@ -1,0 +1,1101 @@
+🚀 Server running on port 5001
+📍 API Base URL: http://localhost:5001/api
+🌍 Environment: development
+🔥 Firebase Admin initialized successfully
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /health
+[GET] /health
+[GET] /event
+[GET] /events
+[GET] /events
+[GET] /members
+[GET] /members
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /events
+[GET] /testimonials
+[2026-02-17T15:52:35.409Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[GET] /auth/me
+[GET] /auth/me
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /testimonials
+[GET] /testimonials
+[GET] /events
+[GET] /testimonials
+📸 ImageKit Server initialized
+[GET] /events
+[GET] /testimonials
+[POST] /submissions
+📝 Received submission request: Harshbh20102@gmail.com
+[POST] /submissions
+📝 Received submission request: Harshbh20102@gmail.com
+[GET] /health
+[POST] /submissions
+📝 Received submission request: Harshbh20102@gmail.com
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[2026-02-17T16:10:01.849Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[2026-02-17T16:10:01.852Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "registrationNumber" at /join to your security rules for better performance. 
+[2026-02-17T16:10:02.440Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "email" at /join to your security rules for better performance. 
+[POST] /submissions
+📝 Received submission request: Harshbh20102@gmail.com
+[2026-02-17T16:10:38.461Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "registrationNumber" at /join to your security rules for better performance. 
+[2026-02-17T16:10:39.196Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "email" at /join to your security rules for better performance. 
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[POST] /submissions
+📝 Received submission request: Harshbh20102@gmail.com
+[2026-02-17T16:12:17.840Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "registrationNumber" at /join to your security rules for better performance. 
+[2026-02-17T16:12:18.230Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "email" at /join to your security rules for better performance. 
+[POST] /submissions
+📝 Received submission request: Harshbh8112@gmail.com
+[2026-02-17T16:12:44.965Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "registrationNumber" at /join to your security rules for better performance. 
+[2026-02-17T16:12:45.859Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "email" at /join to your security rules for better performance. 
+[GET] /auth/me
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+Auth error: { code: 401, msg: 'User not found' }
+Auth error: { code: 401, msg: 'User not found' }
+[API Error] { code: 401, msg: 'Invalid token' }
+[API Error] { code: 401, msg: 'Invalid token' }
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+API Error: TypeError: error.code?.startsWith is not a function
+    at handler (file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/api/index.js:723:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/harshsharma/Downloads/Bodh-Script-Club-main/server.js:43:5
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[DELETE] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /testimonials
+[2026-02-17T16:24:44.767Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /auth/me
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /submissions/export
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[DELETE] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[DELETE] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[DELETE] /submissions/undefined
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[DELETE] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /auth/me
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /events
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[DELETE] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /events
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[DELETE] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[DELETE] /submissions/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /members
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /events
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /submissions
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[PUT] /submissions/-OlgN1BRAlJLG6qzv9xr
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /submissions/-OlgN1BRAlJLG6qzv9xr
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /submissions/-OlgN1BRAlJLG6qzv9xr
+[PUT] /submissions/-OlgN1BRAlJLG6qzv9xr
+[PUT] /submissions/-OlgN1BRAlJLG6qzv9xr
+[PUT] /submissions/-OlgN1BRAlJLG6qzv9xr
+[GET] /submissions
+[GET] /members
+[GET] /events
+[GET] /testimonials/all
+[GET] /events
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /members
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[PUT] /submissions/-OlflPJzftGm3AC5ci8I
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /events
+[GET] /members
+[POST] /events
+[GET] /events
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /testimonials
+[2026-02-17T17:03:09.209Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[GET] /events
+[GET] /events
+[GET] /testimonials
+[2026-02-17T17:03:14.688Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[GET] /events
+[GET] /members
+[GET] /events
+[GET] /auth/me
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /events
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /submissions
+[GET] /testimonials/all
+[DELETE] /events/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[DELETE] /events/undefined
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /members
+[GET] /events
+[GET] /testimonials/all
+[GET] /submissions
+[POST] /events
+[GET] /events
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /about
+[GET] /events
+[GET] /testimonials
+[2026-02-17T17:07:42.591Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[GET] /events
+[GET] /events
+[GET] /events/hhh
+[2026-02-17T17:09:54.079Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[GET] /events/hhh
+[2026-02-17T17:12:47.696Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[POST] /events/hhh/register
+[2026-02-17T17:13:42.380Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[2026-02-17T17:13:42.889Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "registrationNo" at /eventRegistrations/-OlgZWf7v1lI0q66xBo1 to your security rules for better performance. 
+[GET] /events/undefined/registrations
+[GET] /events/undefined/registrations
+[GET] /events/undefined/registrations
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events/-OlgZWf7v1lI0q66xBo1/registrations
+[GET] /events
+[GET] /members
+[POST] /members
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[POST] /members
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /events
+[GET] /testimonials
+[2026-02-17T17:28:10.439Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[GET] /members
+[POST] /members
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[POST] /members
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[POST] /members
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[POST] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /members
+[POST] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /members
+[PUT] /members/-OlgdOKctleihHIPM20h
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /members/-Olgd7BOSDxi06c8PQkh
+[GET] /submissions
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[PUT] /members/-OlgdFHR-w8kaf9ewIdE
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /members/-OlgdW0bNBdEP2Eo9wv_
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /members/-OlgdcSvxckmSwBRscvI
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /members/-OlgdjQHlLzMmABfQj-B
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[PUT] /members/-OlgdqfZkNDaCl7b7r0L
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /members
+[POST] /members
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /members
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /members
+[PUT] /members/-OlgeeKyMjMHCCdN8YHi
+[GET] /events
+[GET] /members
+[GET] /submissions
+[GET] /testimonials/all
+[PUT] /members/-OlgeeKyMjMHCCdN8YHi
+[GET] /submissions
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /members
+[PUT] /members/-OlgdFHR-w8kaf9ewIdE
+[GET] /members
+[GET] /events
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /members
+[GET] /auth/me
+[POST] /testimonials/submit
+[GET] /events
+[GET] /testimonials
+[2026-02-17T17:42:58.561Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[GET] /events
+[GET] /testimonials
+[2026-02-17T17:43:07.687Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[GET] /auth/me
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[PUT] /testimonials/-OlggcmeGe7Eg17Al7ns
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /testimonials
+[2026-02-17T17:48:22.939Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[POST] /members
+[GET] /members
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[PUT] /members/-Olgigx2pTSzVn8HHCCO
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /members
+[POST] /events
+[GET] /events
+[GET] /submissions
+[GET] /members
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /auth/me
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /members
+[GET] /testimonials/all
+[GET] /submissions
+[2026-02-17T18:30:10.660Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:30:11.373Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:30:12.509Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:30:14.464Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:30:15.279Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:30:17.241Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:30:19.877Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:46:39.050Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:46:40.820Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:46:41.525Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T18:46:45.441Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T19:21:07.653Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T19:36:50.500Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T19:54:10.531Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T19:58:25.530Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T19:58:30.459Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T20:16:14.330Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T20:33:00.956Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T20:48:58.678Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T22:00:00.013Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T22:17:51.863Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T22:35:33.566Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T22:50:38.369Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T23:00:56.067Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[2026-02-17T23:33:51.533Z]  @firebase/database: FIREBASE WARNING: {"code":"app/invalid-credential","message":"Credential implementation provided to initializeApp() via the \"credential\" property failed to fetch a valid Google OAuth2 access token with the following error: \"request to https://www.googleapis.com/oauth2/v4/token failed, reason: getaddrinfo ENOTFOUND www.googleapis.com\"."} 
+[PUT] /events/-OlgjkjNYqwhX_es4aV8
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[DELETE] /events/-OlgZWf7v1lI0q66xBo1
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /events/scratch-your-brain-2025
+[2026-02-18T00:02:43.488Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[GET] /events
+[POST] /events
+[GET] /events
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /members
+[PUT] /events/-Oli3vIyHgNF5s2lxtqY
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /events/codeclash-2025
+[2026-02-18T00:09:46.182Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[POST] /events
+[GET] /events
+[GET] /submissions
+[GET] /members
+[GET] /testimonials/all
+[GET] /events
+[GET] /events/code-quest2025
+[2026-02-18T00:17:02.719Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[PUT] /events/-Oli5o7SfdFcYDI9ECop
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events/code-quest2025
+[2026-02-18T00:17:54.129Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[POST] /events
+[GET] /events
+[GET] /submissions
+[GET] /members
+[GET] /testimonials/all
+[PUT] /events/-Oli6yyD698Yd-tNxUw6
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /events/scratch-your-brain-2025
+[2026-02-18T00:23:55.777Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[GET] /events
+[GET] /events/scratch-your-brain-2025
+[2026-02-18T00:24:02.635Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[GET] /events
+[GET] /events/codeclash-2025
+[2026-02-18T00:24:20.905Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[GET] /events
+[PUT] /events/-OlgjkjNYqwhX_es4aV8
+[GET] /submissions
+[GET] /events
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /events/scratch-your-brain-2025
+[2026-02-18T00:25:07.906Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "slug" at /events to your security rules for better performance. 
+[GET] /events
+[GET] /testimonials
+[2026-02-18T01:00:25.612Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "status" at /testimonials to your security rules for better performance. 
+[POST] /submissions
+📝 Received submission request: hhh@gmail.com
+[2026-02-18T01:01:24.092Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "registrationNumber" at /join to your security rules for better performance. 
+[2026-02-18T01:01:24.410Z]  @firebase/database: FIREBASE WARNING: Using an unspecified index. Your data will be downloaded and filtered on the client. Consider adding ".indexOn": "email" at /join to your security rules for better performance. 
+[GET] /testimonials/all
+[GET] /submissions
+[GET] /members
+[GET] /events
+[GET] /auth/me
+[GET] /members
+[GET] /events
+[GET] /submissions
+[GET] /testimonials/all
+[GET] /members
+[GET] /events
+[GET] /testimonials/all
+[GET] /submissions

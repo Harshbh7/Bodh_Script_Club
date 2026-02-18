@@ -1,0 +1,948 @@
+[2026-02-17T13:41:53.630Z] 🔥 Firebase Admin Database URL: https://bodhscriptclub-default-rtdb.firebaseio.com
+[2026-02-17T13:41:53.650Z] INCOMING: GET /auth/me
+[2026-02-17T13:41:58.909Z] INCOMING: GET /submissions
+[2026-02-17T13:41:58.913Z] INCOMING: GET /events
+[2026-02-17T13:41:58.914Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:41:58.916Z] INCOMING: GET /members
+[2026-02-17T13:42:00.307Z] INCOMING: GET /submissions
+[2026-02-17T13:42:00.310Z] INCOMING: GET /events
+[2026-02-17T13:42:00.311Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:00.313Z] INCOMING: GET /members
+[2026-02-17T13:42:01.251Z] INCOMING: GET /submissions
+[2026-02-17T13:42:01.255Z] INCOMING: GET /events
+[2026-02-17T13:42:01.256Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:01.258Z] INCOMING: GET /members
+[2026-02-17T13:42:02.388Z] INCOMING: GET /submissions
+[2026-02-17T13:42:02.391Z] INCOMING: GET /events
+[2026-02-17T13:42:02.392Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:02.394Z] INCOMING: GET /members
+[2026-02-17T13:42:03.386Z] INCOMING: GET /submissions
+[2026-02-17T13:42:03.390Z] INCOMING: GET /events
+[2026-02-17T13:42:03.391Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:03.392Z] INCOMING: GET /members
+[2026-02-17T13:42:04.267Z] INCOMING: GET /submissions
+[2026-02-17T13:42:04.271Z] INCOMING: GET /events
+[2026-02-17T13:42:04.272Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:04.274Z] INCOMING: GET /members
+[2026-02-17T13:42:05.184Z] INCOMING: GET /submissions
+[2026-02-17T13:42:05.187Z] INCOMING: GET /events
+[2026-02-17T13:42:05.188Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:05.190Z] INCOMING: GET /members
+[2026-02-17T13:42:06.170Z] INCOMING: GET /submissions
+[2026-02-17T13:42:06.173Z] INCOMING: GET /events
+[2026-02-17T13:42:06.174Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:06.175Z] INCOMING: GET /members
+[2026-02-17T13:42:07.169Z] INCOMING: GET /submissions
+[2026-02-17T13:42:07.173Z] INCOMING: GET /events
+[2026-02-17T13:42:07.174Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:07.175Z] INCOMING: GET /members
+[2026-02-17T13:42:08.202Z] INCOMING: GET /submissions
+[2026-02-17T13:42:08.206Z] INCOMING: GET /events
+[2026-02-17T13:42:08.207Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:08.208Z] INCOMING: GET /members
+[2026-02-17T13:42:09.186Z] INCOMING: GET /submissions
+[2026-02-17T13:42:09.190Z] INCOMING: GET /events
+[2026-02-17T13:42:09.191Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:09.192Z] INCOMING: GET /members
+[2026-02-17T13:42:10.185Z] INCOMING: GET /submissions
+[2026-02-17T13:42:10.188Z] INCOMING: GET /events
+[2026-02-17T13:42:10.189Z] INCOMING: GET /testimonials/all
+[2026-02-17T13:42:10.190Z] INCOMING: GET /members
+[2026-02-17T15:39:33.972Z] INCOMING: GET /auth/me
+[2026-02-17T15:40:14.664Z] INCOMING: GET /auth/me
+[2026-02-17T15:40:29.610Z] INCOMING: GET /auth/me
+[2026-02-17T15:41:56.863Z] INCOMING: GET /auth/me
+[2026-02-17T15:42:28.814Z] INCOMING: GET /auth/me
+[2026-02-17T15:42:41.095Z] INCOMING: GET /auth/me
+[2026-02-17T15:43:06.807Z] INCOMING: GET /auth/me
+[2026-02-17T15:43:11.381Z] INCOMING: GET /health
+[2026-02-17T15:43:26.851Z] INCOMING: GET /health
+[2026-02-17T15:43:30.154Z] INCOMING: GET /event
+[2026-02-17T15:43:46.397Z] INCOMING: GET /events
+[2026-02-17T15:43:58.407Z] INCOMING: GET /events
+[2026-02-17T15:44:01.322Z] INCOMING: GET /members
+[2026-02-17T15:47:28.823Z] INCOMING: GET /members
+[2026-02-17T15:47:45.445Z] INCOMING: GET /auth/me
+[2026-02-17T15:52:33.662Z] INCOMING: GET /auth/me
+[2026-02-17T15:52:35.010Z] INCOMING: GET /events
+[2026-02-17T15:52:35.012Z] INCOMING: GET /testimonials
+[2026-02-17T15:56:39.214Z] INCOMING: GET /auth/me
+[2026-02-17T16:00:21.021Z] INCOMING: GET /auth/me
+[2026-02-17T16:00:29.024Z] INCOMING: GET /auth/me
+[2026-02-17T16:00:59.069Z] INCOMING: GET /submissions
+[2026-02-17T16:00:59.071Z] INCOMING: GET /events
+[2026-02-17T16:00:59.071Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:00:59.072Z] INCOMING: GET /members
+[2026-02-17T16:01:23.176Z] INCOMING: GET /submissions
+[2026-02-17T16:01:23.178Z] INCOMING: GET /events
+[2026-02-17T16:01:34.557Z] INCOMING: GET /auth/me
+[2026-02-17T16:02:04.591Z] INCOMING: GET /submissions
+[2026-02-17T16:02:04.594Z] INCOMING: GET /events
+[2026-02-17T16:02:04.594Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:02:04.595Z] INCOMING: GET /members
+[2026-02-17T16:02:59.662Z] INCOMING: GET /events
+[2026-02-17T16:02:59.663Z] INCOMING: GET /testimonials
+[2026-02-17T16:02:59.793Z] INCOMING: GET /testimonials
+[2026-02-17T16:03:02.434Z] INCOMING: GET /events
+[2026-02-17T16:03:02.435Z] INCOMING: GET /testimonials
+[2026-02-17T16:03:22.438Z] INCOMING: GET /events
+[2026-02-17T16:03:22.439Z] INCOMING: GET /testimonials
+[2026-02-17T16:03:43.020Z] INCOMING: POST /submissions
+[2026-02-17T16:05:37.620Z] INCOMING: POST /submissions
+[2026-02-17T16:05:56.031Z] INCOMING: GET /health
+[2026-02-17T16:07:27.104Z] INCOMING: POST /submissions
+[2026-02-17T16:07:34.576Z] INCOMING: GET /auth/me
+[2026-02-17T16:08:04.739Z] INCOMING: GET /submissions
+[2026-02-17T16:08:04.741Z] INCOMING: GET /events
+[2026-02-17T16:08:04.742Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:08:04.743Z] INCOMING: GET /members
+[2026-02-17T16:10:37.960Z] INCOMING: POST /submissions
+[2026-02-17T16:10:55.584Z] INCOMING: GET /auth/me
+[2026-02-17T16:10:57.177Z] INCOMING: GET /submissions
+[2026-02-17T16:10:57.179Z] INCOMING: GET /events
+[2026-02-17T16:10:57.180Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:10:57.181Z] INCOMING: GET /members
+[2026-02-17T16:12:17.352Z] INCOMING: POST /submissions
+[2026-02-17T16:12:44.082Z] INCOMING: POST /submissions
+[2026-02-17T16:13:01.938Z] INCOMING: GET /auth/me
+[2026-02-17T16:13:03.319Z] INCOMING: GET /submissions
+[2026-02-17T16:13:03.321Z] INCOMING: GET /events
+[2026-02-17T16:13:03.322Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:13:03.323Z] INCOMING: GET /members
+[2026-02-17T16:14:59.171Z] INCOMING: GET /auth/me
+[2026-02-17T16:15:01.004Z] INCOMING: GET /submissions
+[2026-02-17T16:15:01.006Z] INCOMING: GET /events
+[2026-02-17T16:15:01.007Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:15:01.007Z] INCOMING: GET /members
+[2026-02-17T16:15:02.029Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:15:02.030Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:15:06.982Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:15:08.861Z] INCOMING: GET /submissions
+[2026-02-17T16:15:08.868Z] INCOMING: GET /events
+[2026-02-17T16:15:08.869Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:15:08.870Z] INCOMING: GET /members
+[2026-02-17T16:15:09.927Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:15:09.928Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:15:24.657Z] INCOMING: GET /auth/me
+[2026-02-17T16:15:25.501Z] INCOMING: GET /submissions
+[2026-02-17T16:15:25.502Z] INCOMING: GET /events
+[2026-02-17T16:15:25.503Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:15:25.504Z] INCOMING: GET /members
+[2026-02-17T16:15:28.930Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:15:28.930Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:19:08.513Z] INCOMING: DELETE /submissions/undefined
+[2026-02-17T16:19:11.384Z] INCOMING: GET /submissions
+[2026-02-17T16:19:11.386Z] INCOMING: GET /events
+[2026-02-17T16:19:11.387Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:19:11.388Z] INCOMING: GET /members
+[2026-02-17T16:19:12.761Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:19:12.761Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:20:18.519Z] INCOMING: GET /submissions
+[2026-02-17T16:20:18.520Z] INCOMING: GET /events
+[2026-02-17T16:20:18.520Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:20:18.521Z] INCOMING: GET /members
+[2026-02-17T16:20:20.075Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:20:20.075Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:20:37.358Z] INCOMING: GET /auth/me
+[2026-02-17T16:20:37.967Z] INCOMING: GET /submissions
+[2026-02-17T16:20:37.970Z] INCOMING: GET /events
+[2026-02-17T16:20:37.970Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:20:37.971Z] INCOMING: GET /members
+[2026-02-17T16:20:39.051Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:20:39.051Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:21:55.865Z] INCOMING: GET /submissions
+[2026-02-17T16:21:55.867Z] INCOMING: GET /events
+[2026-02-17T16:21:55.868Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:21:55.868Z] INCOMING: GET /members
+[2026-02-17T16:21:57.416Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:21:57.416Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:22:51.779Z] INCOMING: GET /submissions
+[2026-02-17T16:22:51.781Z] INCOMING: GET /events
+[2026-02-17T16:22:51.781Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:22:51.781Z] INCOMING: GET /members
+[2026-02-17T16:22:52.940Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:22:52.941Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:23:07.229Z] INCOMING: GET /auth/me
+[2026-02-17T16:23:08.915Z] INCOMING: GET /submissions
+[2026-02-17T16:23:08.917Z] INCOMING: GET /events
+[2026-02-17T16:23:08.918Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:23:08.919Z] INCOMING: GET /members
+[2026-02-17T16:23:09.777Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:23:09.777Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:24:44.258Z] INCOMING: GET /events
+[2026-02-17T16:24:44.260Z] INCOMING: GET /testimonials
+[2026-02-17T16:24:57.058Z] INCOMING: GET /auth/me
+[2026-02-17T16:24:57.549Z] INCOMING: GET /submissions
+[2026-02-17T16:24:57.552Z] INCOMING: GET /events
+[2026-02-17T16:24:57.552Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:24:57.553Z] INCOMING: GET /members
+[2026-02-17T16:24:58.270Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:24:58.270Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:25:03.538Z] INCOMING: GET /auth/me
+[2026-02-17T16:25:04.043Z] INCOMING: GET /auth/me
+[2026-02-17T16:25:04.622Z] INCOMING: GET /submissions
+[2026-02-17T16:25:04.625Z] INCOMING: GET /events
+[2026-02-17T16:25:04.626Z] INCOMING: GET /members
+[2026-02-17T16:25:04.626Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:25:05.118Z] INCOMING: GET /events
+[2026-02-17T16:25:05.119Z] INCOMING: GET /members
+[2026-02-17T16:25:05.516Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:25:05.516Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:25:05.519Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:25:05.522Z] INCOMING: GET /submissions
+[2026-02-17T16:25:06.226Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:25:06.226Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:25:25.211Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:25:26.618Z] INCOMING: GET /submissions
+[2026-02-17T16:25:26.620Z] INCOMING: GET /events
+[2026-02-17T16:25:26.621Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:25:26.622Z] INCOMING: GET /members
+[2026-02-17T16:25:27.632Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:25:27.632Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:25:29.692Z] INCOMING: GET /submissions/export
+[2026-02-17T16:27:31.946Z] INCOMING: GET /auth/me
+[2026-02-17T16:27:33.058Z] INCOMING: GET /submissions
+[2026-02-17T16:27:33.059Z] INCOMING: GET /events
+[2026-02-17T16:27:33.060Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:27:33.061Z] INCOMING: GET /members
+[2026-02-17T16:27:33.748Z] INCOMING: GET /events
+[2026-02-17T16:27:33.750Z] INCOMING: GET /members
+[2026-02-17T16:27:34.264Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:27:34.378Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:27:34.378Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:27:34.388Z] INCOMING: GET /submissions
+[2026-02-17T16:27:36.260Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:27:36.261Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:27:59.040Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:28:00.524Z] INCOMING: GET /submissions
+[2026-02-17T16:28:00.526Z] INCOMING: GET /events
+[2026-02-17T16:28:00.527Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:28:00.528Z] INCOMING: GET /members
+[2026-02-17T16:28:01.266Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:28:01.267Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:28:11.860Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:28:13.645Z] INCOMING: GET /submissions
+[2026-02-17T16:28:13.647Z] INCOMING: GET /events
+[2026-02-17T16:28:13.648Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:28:13.649Z] INCOMING: GET /members
+[2026-02-17T16:28:14.515Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:28:14.515Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:28:24.014Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:28:25.523Z] INCOMING: GET /submissions
+[2026-02-17T16:28:25.525Z] INCOMING: GET /events
+[2026-02-17T16:28:25.525Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:28:25.526Z] INCOMING: GET /members
+[2026-02-17T16:28:26.554Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:28:26.554Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:28:32.549Z] INCOMING: DELETE /submissions/undefined
+[2026-02-17T16:28:35.359Z] INCOMING: GET /submissions
+[2026-02-17T16:28:35.360Z] INCOMING: GET /events
+[2026-02-17T16:28:35.362Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:28:35.363Z] INCOMING: GET /members
+[2026-02-17T16:28:36.132Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:28:36.132Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:31:30.797Z] INCOMING: GET /auth/me
+[2026-02-17T16:31:31.694Z] INCOMING: GET /submissions
+[2026-02-17T16:31:31.695Z] INCOMING: GET /events
+[2026-02-17T16:31:31.696Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:31:31.697Z] INCOMING: GET /members
+[2026-02-17T16:31:32.210Z] INCOMING: GET /events
+[2026-02-17T16:31:32.211Z] INCOMING: GET /members
+[2026-02-17T16:31:32.604Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:31:32.853Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:31:32.853Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:31:32.855Z] INCOMING: GET /submissions
+[2026-02-17T16:31:35.285Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:31:35.286Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:32:00.957Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:32:05.833Z] INCOMING: GET /submissions
+[2026-02-17T16:32:05.835Z] INCOMING: GET /events
+[2026-02-17T16:32:05.835Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:32:05.836Z] INCOMING: GET /members
+[2026-02-17T16:32:09.015Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:32:09.016Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:32:16.825Z] INCOMING: DELETE /submissions/undefined
+[2026-02-17T16:32:54.686Z] INCOMING: GET /submissions
+[2026-02-17T16:32:54.688Z] INCOMING: GET /events
+[2026-02-17T16:32:54.689Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:32:54.690Z] INCOMING: GET /members
+[2026-02-17T16:32:55.762Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:32:55.762Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:33:09.213Z] INCOMING: GET /submissions
+[2026-02-17T16:33:09.214Z] INCOMING: GET /events
+[2026-02-17T16:33:09.214Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:33:09.215Z] INCOMING: GET /members
+[2026-02-17T16:33:10.677Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:33:10.677Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:33:33.244Z] INCOMING: GET /auth/me
+[2026-02-17T16:33:34.004Z] INCOMING: GET /submissions
+[2026-02-17T16:33:34.006Z] INCOMING: GET /events
+[2026-02-17T16:33:34.006Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:33:34.007Z] INCOMING: GET /members
+[2026-02-17T16:33:34.816Z] INCOMING: GET /events
+[2026-02-17T16:33:34.818Z] INCOMING: GET /members
+[2026-02-17T16:33:36.962Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:33:36.963Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:33:36.965Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:33:36.967Z] INCOMING: GET /submissions
+[2026-02-17T16:33:39.632Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:33:39.632Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:33:39.804Z] INCOMING: GET /submissions
+[2026-02-17T16:33:39.805Z] INCOMING: GET /events
+[2026-02-17T16:33:39.805Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:33:39.805Z] INCOMING: GET /members
+[2026-02-17T16:33:43.955Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:33:43.955Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:33:47.860Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:33:49.165Z] INCOMING: GET /submissions
+[2026-02-17T16:33:49.168Z] INCOMING: GET /events
+[2026-02-17T16:33:49.168Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:33:49.169Z] INCOMING: GET /members
+[2026-02-17T16:33:50.052Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:33:50.052Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:36:13.124Z] INCOMING: DELETE /submissions/undefined
+[2026-02-17T16:37:02.110Z] INCOMING: GET /auth/me
+[2026-02-17T16:37:03.677Z] INCOMING: GET /submissions
+[2026-02-17T16:37:03.679Z] INCOMING: GET /events
+[2026-02-17T16:37:03.679Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:37:03.680Z] INCOMING: GET /members
+[2026-02-17T16:37:04.063Z] INCOMING: GET /events
+[2026-02-17T16:37:04.064Z] INCOMING: GET /members
+[2026-02-17T16:37:04.553Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:37:04.554Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:37:04.555Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:37:04.556Z] INCOMING: GET /submissions
+[2026-02-17T16:37:05.819Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:37:05.820Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:37:11.689Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:37:13.609Z] INCOMING: GET /submissions
+[2026-02-17T16:37:13.611Z] INCOMING: GET /events
+[2026-02-17T16:37:13.612Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:37:13.613Z] INCOMING: GET /members
+[2026-02-17T16:37:14.395Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:37:14.396Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:41:03.674Z] INCOMING: DELETE /submissions/undefined
+[2026-02-17T16:41:58.432Z] INCOMING: GET /submissions
+[2026-02-17T16:41:58.433Z] INCOMING: GET /events
+[2026-02-17T16:41:58.433Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:41:58.434Z] INCOMING: GET /members
+[2026-02-17T16:41:59.797Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:41:59.797Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:42:04.722Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:42:06.121Z] INCOMING: GET /submissions
+[2026-02-17T16:42:06.123Z] INCOMING: GET /events
+[2026-02-17T16:42:06.124Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:42:06.125Z] INCOMING: GET /members
+[2026-02-17T16:42:07.258Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:42:07.259Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:42:37.210Z] INCOMING: GET /submissions
+[2026-02-17T16:42:37.212Z] INCOMING: GET /events
+[2026-02-17T16:42:37.213Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:42:37.214Z] INCOMING: GET /members
+[2026-02-17T16:42:38.373Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:42:38.373Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:42:45.668Z] INCOMING: GET /auth/me
+[2026-02-17T16:42:46.712Z] INCOMING: GET /submissions
+[2026-02-17T16:42:46.714Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:42:46.715Z] INCOMING: GET /events
+[2026-02-17T16:42:46.715Z] INCOMING: GET /members
+[2026-02-17T16:42:47.818Z] INCOMING: GET /submissions
+[2026-02-17T16:42:47.820Z] INCOMING: GET /events
+[2026-02-17T16:42:47.820Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:42:47.821Z] INCOMING: GET /members
+[2026-02-17T16:42:48.106Z] INCOMING: GET /events
+[2026-02-17T16:42:48.107Z] INCOMING: GET /members
+[2026-02-17T16:42:48.229Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:42:48.229Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:42:48.230Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:42:48.232Z] INCOMING: GET /submissions
+[2026-02-17T16:42:48.994Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:42:48.995Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:42:48.996Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:42:48.996Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:43:50.906Z] INCOMING: DELETE /submissions/undefined
+[2026-02-17T16:47:50.112Z] INCOMING: GET /submissions
+[2026-02-17T16:47:50.114Z] INCOMING: GET /events
+[2026-02-17T16:47:50.114Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:47:50.114Z] INCOMING: GET /members
+[2026-02-17T16:47:50.207Z] INCOMING: GET /submissions
+[2026-02-17T16:47:50.208Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:47:50.208Z] INCOMING: GET /events
+[2026-02-17T16:47:50.208Z] INCOMING: GET /members
+[2026-02-17T16:47:59.252Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:47:59.252Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:47:59.253Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:47:59.253Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:53:21.720Z] INCOMING: GET /submissions
+[2026-02-17T16:53:21.722Z] INCOMING: GET /events
+[2026-02-17T16:53:21.723Z] INCOMING: GET /members
+[2026-02-17T16:53:21.723Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:53:22.587Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:53:22.587Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:53:26.018Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:53:27.280Z] INCOMING: GET /submissions
+[2026-02-17T16:53:27.282Z] INCOMING: GET /events
+[2026-02-17T16:53:27.283Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:53:27.284Z] INCOMING: GET /members
+[2026-02-17T16:53:27.992Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:53:27.992Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:53:36.605Z] INCOMING: DELETE /submissions/undefined
+[2026-02-17T16:53:57.154Z] INCOMING: GET /submissions
+[2026-02-17T16:53:57.156Z] INCOMING: GET /events
+[2026-02-17T16:53:57.156Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:53:57.157Z] INCOMING: GET /members
+[2026-02-17T16:53:57.988Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:53:57.989Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:56:23.440Z] INCOMING: PUT /submissions/undefined
+[2026-02-17T16:56:24.618Z] INCOMING: GET /submissions
+[2026-02-17T16:56:24.620Z] INCOMING: GET /events
+[2026-02-17T16:56:24.620Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:56:24.621Z] INCOMING: GET /members
+[2026-02-17T16:56:25.345Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-17T16:56:25.346Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:56:37.041Z] INCOMING: DELETE /submissions/undefined
+[2026-02-17T16:56:44.246Z] INCOMING: GET /submissions
+[2026-02-17T16:56:44.248Z] INCOMING: GET /events
+[2026-02-17T16:56:44.248Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:56:44.249Z] INCOMING: GET /members
+[2026-02-17T16:56:45.167Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:56:45.167Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:57:08.234Z] INCOMING: GET /members
+[2026-02-17T16:57:08.234Z] INCOMING: GET /submissions
+[2026-02-17T16:57:08.234Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:57:08.235Z] INCOMING: GET /events
+[2026-02-17T16:57:09.010Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:57:09.011Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:57:17.281Z] INCOMING: GET /auth/me
+[2026-02-17T16:57:18.293Z] INCOMING: GET /submissions
+[2026-02-17T16:57:18.294Z] INCOMING: GET /events
+[2026-02-17T16:57:18.295Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:57:18.297Z] INCOMING: GET /members
+[2026-02-17T16:57:18.802Z] INCOMING: GET /events
+[2026-02-17T16:57:18.805Z] INCOMING: GET /members
+[2026-02-17T16:57:19.249Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:57:19.250Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T16:57:19.265Z] INCOMING: GET /testimonials/all
+[2026-02-17T16:57:19.267Z] INCOMING: GET /submissions
+[2026-02-17T16:57:20.179Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T16:57:20.180Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:00:09.231Z] INCOMING: GET /submissions
+[2026-02-17T17:00:09.232Z] INCOMING: GET /events
+[2026-02-17T17:00:09.232Z] INCOMING: GET /members
+[2026-02-17T17:00:09.232Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:00:09.985Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:00:09.985Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:00:17.355Z] INCOMING: PUT /submissions/-OlgN1BRAlJLG6qzv9xr
+[2026-02-17T17:00:18.616Z] INCOMING: GET /submissions
+[2026-02-17T17:00:18.618Z] INCOMING: GET /events
+[2026-02-17T17:00:18.618Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:00:18.619Z] INCOMING: GET /members
+[2026-02-17T17:00:19.384Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:00:19.385Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:00:32.758Z] INCOMING: PUT /submissions/-OlgN1BRAlJLG6qzv9xr
+[2026-02-17T17:00:33.965Z] INCOMING: GET /submissions
+[2026-02-17T17:00:33.967Z] INCOMING: GET /events
+[2026-02-17T17:00:33.968Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:00:33.969Z] INCOMING: GET /members
+[2026-02-17T17:00:34.791Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:00:34.791Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:00:39.358Z] INCOMING: PUT /submissions/-OlgN1BRAlJLG6qzv9xr
+[2026-02-17T17:00:40.841Z] INCOMING: PUT /submissions/-OlgN1BRAlJLG6qzv9xr
+[2026-02-17T17:00:41.023Z] INCOMING: PUT /submissions/-OlgN1BRAlJLG6qzv9xr
+[2026-02-17T17:00:41.223Z] INCOMING: PUT /submissions/-OlgN1BRAlJLG6qzv9xr
+[2026-02-17T17:00:41.380Z] INCOMING: GET /submissions
+[2026-02-17T17:00:41.382Z] INCOMING: GET /members
+[2026-02-17T17:00:41.383Z] INCOMING: GET /events
+[2026-02-17T17:00:41.757Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:00:41.924Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:00:41.926Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:00:41.930Z] INCOMING: GET /events
+[2026-02-17T17:00:41.932Z] INCOMING: GET /members
+[2026-02-17T17:00:41.932Z] INCOMING: GET /submissions
+[2026-02-17T17:00:42.274Z] INCOMING: GET /events
+[2026-02-17T17:00:42.275Z] INCOMING: GET /members
+[2026-02-17T17:00:42.748Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:00:42.749Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:00:42.756Z] INCOMING: GET /submissions
+[2026-02-17T17:00:42.758Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:00:42.759Z] INCOMING: GET /events
+[2026-02-17T17:00:42.759Z] INCOMING: GET /members
+[2026-02-17T17:00:43.497Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:00:43.497Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:00:43.499Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:00:43.501Z] INCOMING: GET /submissions
+[2026-02-17T17:00:44.406Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:00:44.407Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:00:44.411Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:01:29.380Z] INCOMING: GET /auth/me
+[2026-02-17T17:01:31.353Z] INCOMING: GET /submissions
+[2026-02-17T17:01:31.354Z] INCOMING: GET /events
+[2026-02-17T17:01:31.355Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:01:31.356Z] INCOMING: GET /members
+[2026-02-17T17:01:31.730Z] INCOMING: GET /events
+[2026-02-17T17:01:31.731Z] INCOMING: GET /members
+[2026-02-17T17:01:32.137Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:01:32.137Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:01:32.142Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:01:32.145Z] INCOMING: GET /submissions
+[2026-02-17T17:01:32.949Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:01:32.950Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:02:13.750Z] INCOMING: PUT /submissions/-OlflPJzftGm3AC5ci8I
+[2026-02-17T17:02:15.161Z] INCOMING: GET /submissions
+[2026-02-17T17:02:15.162Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:02:15.163Z] INCOMING: GET /events
+[2026-02-17T17:02:15.164Z] INCOMING: GET /members
+[2026-02-17T17:02:15.872Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:02:15.872Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:02:57.310Z] INCOMING: POST /events
+[2026-02-17T17:03:00.431Z] INCOMING: GET /events
+[2026-02-17T17:03:00.432Z] INCOMING: GET /submissions
+[2026-02-17T17:03:00.434Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:03:00.435Z] INCOMING: GET /members
+[2026-02-17T17:03:01.435Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:03:01.435Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:03:06.177Z] INCOMING: GET /submissions
+[2026-02-17T17:03:06.179Z] INCOMING: GET /events
+[2026-02-17T17:03:06.179Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:03:06.180Z] INCOMING: GET /members
+[2026-02-17T17:03:06.971Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:03:06.971Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:03:08.836Z] INCOMING: GET /events
+[2026-02-17T17:03:08.837Z] INCOMING: GET /testimonials
+[2026-02-17T17:03:11.086Z] INCOMING: GET /events
+[2026-02-17T17:03:14.367Z] INCOMING: GET /events
+[2026-02-17T17:03:14.369Z] INCOMING: GET /testimonials
+[2026-02-17T17:03:20.363Z] INCOMING: GET /events
+[2026-02-17T17:03:24.023Z] INCOMING: GET /members
+[2026-02-17T17:03:30.107Z] INCOMING: GET /events
+[2026-02-17T17:03:59.039Z] INCOMING: GET /auth/me
+[2026-02-17T17:04:01.016Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:04:01.018Z] INCOMING: GET /submissions
+[2026-02-17T17:04:01.018Z] INCOMING: GET /events
+[2026-02-17T17:04:01.019Z] INCOMING: GET /members
+[2026-02-17T17:04:01.438Z] INCOMING: GET /events
+[2026-02-17T17:04:01.439Z] INCOMING: GET /members
+[2026-02-17T17:04:01.843Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:04:01.844Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:04:01.850Z] INCOMING: GET /submissions
+[2026-02-17T17:04:01.851Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:04:02.767Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:04:02.767Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:04:11.156Z] INCOMING: DELETE /events/undefined
+[2026-02-17T17:05:18.673Z] INCOMING: GET /submissions
+[2026-02-17T17:05:18.675Z] INCOMING: GET /events
+[2026-02-17T17:05:18.675Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:05:18.677Z] INCOMING: GET /members
+[2026-02-17T17:05:19.454Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:05:19.454Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:05:24.805Z] INCOMING: DELETE /events/undefined
+[2026-02-17T17:05:27.348Z] INCOMING: GET /submissions
+[2026-02-17T17:05:27.350Z] INCOMING: GET /events
+[2026-02-17T17:05:27.351Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:05:27.352Z] INCOMING: GET /members
+[2026-02-17T17:05:28.170Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:05:28.170Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:06:40.402Z] INCOMING: GET /auth/me
+[2026-02-17T17:06:42.118Z] INCOMING: GET /submissions
+[2026-02-17T17:06:42.119Z] INCOMING: GET /events
+[2026-02-17T17:06:42.120Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:06:42.120Z] INCOMING: GET /members
+[2026-02-17T17:06:42.471Z] INCOMING: GET /members
+[2026-02-17T17:06:42.472Z] INCOMING: GET /events
+[2026-02-17T17:06:42.786Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:06:42.787Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:06:42.797Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:06:42.800Z] INCOMING: GET /submissions
+[2026-02-17T17:06:43.431Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:06:43.431Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:07:20.110Z] INCOMING: POST /events
+[2026-02-17T17:07:22.064Z] INCOMING: GET /events
+[2026-02-17T17:07:22.065Z] INCOMING: GET /submissions
+[2026-02-17T17:07:22.068Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:07:22.069Z] INCOMING: GET /members
+[2026-02-17T17:07:22.867Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:07:22.867Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:07:35.355Z] INCOMING: GET /events
+[2026-02-17T17:07:39.337Z] INCOMING: GET /about
+[2026-02-17T17:07:42.208Z] INCOMING: GET /events
+[2026-02-17T17:07:42.210Z] INCOMING: GET /testimonials
+[2026-02-17T17:07:48.173Z] INCOMING: GET /events
+[2026-02-17T17:09:39.529Z] INCOMING: GET /events
+[2026-02-17T17:09:53.773Z] INCOMING: GET /events/hhh
+[2026-02-17T17:12:47.230Z] INCOMING: GET /events/hhh
+[2026-02-17T17:13:41.946Z] INCOMING: POST /events/hhh/register
+[2026-02-17T17:14:01.100Z] INCOMING: GET /events/undefined/registrations
+[2026-02-17T17:14:07.349Z] INCOMING: GET /events/undefined/registrations
+[2026-02-17T17:16:30.377Z] INCOMING: GET /events/undefined/registrations
+[2026-02-17T17:17:20.753Z] INCOMING: GET /submissions
+[2026-02-17T17:17:20.753Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:17:20.754Z] INCOMING: GET /members
+[2026-02-17T17:17:20.754Z] INCOMING: GET /events
+[2026-02-17T17:17:21.602Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:17:21.603Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:17:22.218Z] INCOMING: GET /submissions
+[2026-02-17T17:17:22.219Z] INCOMING: GET /events
+[2026-02-17T17:17:22.219Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:17:22.219Z] INCOMING: GET /members
+[2026-02-17T17:17:22.943Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:17:22.944Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:17:29.121Z] INCOMING: GET /events/-OlgZWf7v1lI0q66xBo1/registrations
+[2026-02-17T17:24:35.026Z] INCOMING: GET /events
+[2026-02-17T17:24:38.306Z] INCOMING: GET /members
+[2026-02-17T17:27:26.571Z] INCOMING: POST /members
+[2026-02-17T17:27:29.238Z] INCOMING: GET /members
+[2026-02-17T17:27:29.239Z] INCOMING: GET /submissions
+[2026-02-17T17:27:29.240Z] INCOMING: GET /events
+[2026-02-17T17:27:29.241Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:27:30.021Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:27:30.021Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:27:59.612Z] INCOMING: POST /members
+[2026-02-17T17:28:01.781Z] INCOMING: GET /members
+[2026-02-17T17:28:01.782Z] INCOMING: GET /submissions
+[2026-02-17T17:28:01.784Z] INCOMING: GET /events
+[2026-02-17T17:28:01.784Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:28:02.855Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:28:02.855Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:28:09.912Z] INCOMING: GET /events
+[2026-02-17T17:28:09.913Z] INCOMING: GET /testimonials
+[2026-02-17T17:28:11.195Z] INCOMING: GET /members
+[2026-02-17T17:28:36.695Z] INCOMING: POST /members
+[2026-02-17T17:28:38.812Z] INCOMING: GET /members
+[2026-02-17T17:28:38.813Z] INCOMING: GET /submissions
+[2026-02-17T17:28:38.814Z] INCOMING: GET /events
+[2026-02-17T17:28:38.815Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:28:39.726Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:28:39.726Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:29:07.812Z] INCOMING: POST /members
+[2026-02-17T17:29:10.333Z] INCOMING: GET /members
+[2026-02-17T17:29:10.335Z] INCOMING: GET /submissions
+[2026-02-17T17:29:10.337Z] INCOMING: GET /events
+[2026-02-17T17:29:10.337Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:29:11.239Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:29:11.240Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:29:38.968Z] INCOMING: POST /members
+[2026-02-17T17:29:42.492Z] INCOMING: GET /members
+[2026-02-17T17:29:42.494Z] INCOMING: GET /submissions
+[2026-02-17T17:29:42.495Z] INCOMING: GET /events
+[2026-02-17T17:29:42.495Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:29:43.622Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:29:43.622Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:30:07.328Z] INCOMING: POST /members
+[2026-02-17T17:30:13.539Z] INCOMING: GET /submissions
+[2026-02-17T17:30:13.540Z] INCOMING: GET /events
+[2026-02-17T17:30:13.541Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:30:13.541Z] INCOMING: GET /members
+[2026-02-17T17:30:14.254Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:30:14.254Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:30:14.549Z] INCOMING: GET /members
+[2026-02-17T17:30:37.195Z] INCOMING: POST /members
+[2026-02-17T17:30:42.632Z] INCOMING: GET /submissions
+[2026-02-17T17:30:42.634Z] INCOMING: GET /events
+[2026-02-17T17:30:42.635Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:30:42.636Z] INCOMING: GET /members
+[2026-02-17T17:30:43.534Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:30:43.534Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:30:56.268Z] INCOMING: GET /members
+[2026-02-17T17:31:13.609Z] INCOMING: PUT /members/-OlgdOKctleihHIPM20h
+[2026-02-17T17:31:15.734Z] INCOMING: GET /submissions
+[2026-02-17T17:31:15.737Z] INCOMING: GET /events
+[2026-02-17T17:31:15.738Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:31:15.740Z] INCOMING: GET /members
+[2026-02-17T17:31:16.700Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:31:16.700Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:31:23.752Z] INCOMING: PUT /members/-Olgd7BOSDxi06c8PQkh
+[2026-02-17T17:31:25.989Z] INCOMING: GET /submissions
+[2026-02-17T17:31:25.992Z] INCOMING: GET /events
+[2026-02-17T17:31:25.993Z] INCOMING: GET /members
+[2026-02-17T17:31:25.994Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:31:26.843Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:31:26.844Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:31:32.164Z] INCOMING: PUT /members/-OlgdFHR-w8kaf9ewIdE
+[2026-02-17T17:31:34.552Z] INCOMING: GET /submissions
+[2026-02-17T17:31:34.554Z] INCOMING: GET /events
+[2026-02-17T17:31:34.555Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:31:34.556Z] INCOMING: GET /members
+[2026-02-17T17:31:35.339Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:31:35.339Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:31:41.832Z] INCOMING: PUT /members/-OlgdW0bNBdEP2Eo9wv_
+[2026-02-17T17:31:44.571Z] INCOMING: GET /submissions
+[2026-02-17T17:31:44.573Z] INCOMING: GET /events
+[2026-02-17T17:31:44.573Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:31:44.574Z] INCOMING: GET /members
+[2026-02-17T17:31:45.274Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:31:45.275Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:31:51.296Z] INCOMING: PUT /members/-OlgdcSvxckmSwBRscvI
+[2026-02-17T17:31:53.465Z] INCOMING: GET /submissions
+[2026-02-17T17:31:53.467Z] INCOMING: GET /events
+[2026-02-17T17:31:53.468Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:31:53.470Z] INCOMING: GET /members
+[2026-02-17T17:31:54.184Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:31:54.184Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:31:59.062Z] INCOMING: PUT /members/-OlgdjQHlLzMmABfQj-B
+[2026-02-17T17:32:01.697Z] INCOMING: GET /submissions
+[2026-02-17T17:32:01.699Z] INCOMING: GET /events
+[2026-02-17T17:32:01.700Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:32:01.700Z] INCOMING: GET /members
+[2026-02-17T17:32:02.472Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:32:02.473Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:32:08.632Z] INCOMING: PUT /members/-OlgdqfZkNDaCl7b7r0L
+[2026-02-17T17:32:12.148Z] INCOMING: GET /submissions
+[2026-02-17T17:32:12.149Z] INCOMING: GET /events
+[2026-02-17T17:32:12.150Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:32:12.151Z] INCOMING: GET /members
+[2026-02-17T17:32:12.919Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:32:12.919Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:32:19.694Z] INCOMING: GET /members
+[2026-02-17T17:34:08.835Z] INCOMING: POST /members
+[2026-02-17T17:34:10.796Z] INCOMING: GET /members
+[2026-02-17T17:34:10.798Z] INCOMING: GET /submissions
+[2026-02-17T17:34:10.800Z] INCOMING: GET /events
+[2026-02-17T17:34:10.801Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:34:11.559Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:34:11.560Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:34:24.146Z] INCOMING: GET /members
+[2026-02-17T17:34:36.141Z] INCOMING: GET /auth/me
+[2026-02-17T17:34:37.792Z] INCOMING: GET /submissions
+[2026-02-17T17:34:37.793Z] INCOMING: GET /events
+[2026-02-17T17:34:37.794Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:34:37.795Z] INCOMING: GET /members
+[2026-02-17T17:34:38.229Z] INCOMING: GET /events
+[2026-02-17T17:34:38.230Z] INCOMING: GET /members
+[2026-02-17T17:34:38.563Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:34:38.564Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:34:38.573Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:34:38.575Z] INCOMING: GET /submissions
+[2026-02-17T17:34:39.452Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:34:39.453Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:35:24.047Z] INCOMING: GET /auth/me
+[2026-02-17T17:35:25.951Z] INCOMING: GET /submissions
+[2026-02-17T17:35:25.952Z] INCOMING: GET /events
+[2026-02-17T17:35:25.953Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:35:25.953Z] INCOMING: GET /members
+[2026-02-17T17:35:26.736Z] INCOMING: GET /events
+[2026-02-17T17:35:26.737Z] INCOMING: GET /members
+[2026-02-17T17:35:27.172Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:35:27.173Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:35:27.184Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:35:27.185Z] INCOMING: GET /submissions
+[2026-02-17T17:35:28.098Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:35:28.098Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:36:20.223Z] INCOMING: GET /auth/me
+[2026-02-17T17:36:24.281Z] INCOMING: GET /submissions
+[2026-02-17T17:36:24.282Z] INCOMING: GET /events
+[2026-02-17T17:36:24.282Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:36:24.282Z] INCOMING: GET /members
+[2026-02-17T17:36:24.629Z] INCOMING: GET /events
+[2026-02-17T17:36:24.630Z] INCOMING: GET /members
+[2026-02-17T17:36:25.521Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:36:25.521Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:36:25.523Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:36:25.525Z] INCOMING: GET /submissions
+[2026-02-17T17:36:27.196Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:36:27.196Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:38:17.220Z] INCOMING: GET /members
+[2026-02-17T17:38:22.081Z] INCOMING: GET /auth/me
+[2026-02-17T17:38:23.712Z] INCOMING: GET /submissions
+[2026-02-17T17:38:23.714Z] INCOMING: GET /events
+[2026-02-17T17:38:23.715Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:38:23.715Z] INCOMING: GET /members
+[2026-02-17T17:38:24.228Z] INCOMING: GET /events
+[2026-02-17T17:38:24.230Z] INCOMING: GET /members
+[2026-02-17T17:38:24.645Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:38:24.645Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:38:24.658Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:38:24.660Z] INCOMING: GET /submissions
+[2026-02-17T17:38:25.553Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:38:25.554Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:39:35.053Z] INCOMING: GET /members
+[2026-02-17T17:40:02.414Z] INCOMING: PUT /members/-OlgeeKyMjMHCCdN8YHi
+[2026-02-17T17:40:05.222Z] INCOMING: GET /events
+[2026-02-17T17:40:05.222Z] INCOMING: GET /members
+[2026-02-17T17:40:05.223Z] INCOMING: GET /submissions
+[2026-02-17T17:40:05.224Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:40:06.112Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:40:06.112Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:40:13.654Z] INCOMING: PUT /members/-OlgeeKyMjMHCCdN8YHi
+[2026-02-17T17:40:16.304Z] INCOMING: GET /submissions
+[2026-02-17T17:40:16.305Z] INCOMING: GET /events
+[2026-02-17T17:40:16.306Z] INCOMING: GET /members
+[2026-02-17T17:40:16.306Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:40:17.251Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:40:17.251Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:40:24.061Z] INCOMING: GET /members
+[2026-02-17T17:40:59.108Z] INCOMING: PUT /members/-OlgdFHR-w8kaf9ewIdE
+[2026-02-17T17:41:06.706Z] INCOMING: GET /members
+[2026-02-17T17:41:28.760Z] INCOMING: GET /events
+[2026-02-17T17:41:28.762Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:41:28.764Z] INCOMING: GET /submissions
+[2026-02-17T17:41:28.765Z] INCOMING: GET /members
+[2026-02-17T17:41:29.487Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:41:29.487Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:41:42.305Z] INCOMING: GET /auth/me
+[2026-02-17T17:42:47.091Z] INCOMING: POST /testimonials/submit
+[2026-02-17T17:42:58.188Z] INCOMING: GET /events
+[2026-02-17T17:42:58.189Z] INCOMING: GET /testimonials
+[2026-02-17T17:43:07.241Z] INCOMING: GET /events
+[2026-02-17T17:43:07.242Z] INCOMING: GET /testimonials
+[2026-02-17T17:46:34.030Z] INCOMING: GET /auth/me
+[2026-02-17T17:47:53.572Z] INCOMING: GET /auth/me
+[2026-02-17T17:47:55.554Z] INCOMING: GET /submissions
+[2026-02-17T17:47:55.556Z] INCOMING: GET /events
+[2026-02-17T17:47:55.557Z] INCOMING: GET /members
+[2026-02-17T17:47:55.558Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:47:55.953Z] INCOMING: GET /events
+[2026-02-17T17:47:55.954Z] INCOMING: GET /members
+[2026-02-17T17:47:56.359Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:47:56.359Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:47:56.370Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:47:56.373Z] INCOMING: GET /submissions
+[2026-02-17T17:47:57.017Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:47:57.017Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:48:02.851Z] INCOMING: PUT /testimonials/-OlggcmeGe7Eg17Al7ns
+[2026-02-17T17:48:04.156Z] INCOMING: GET /submissions
+[2026-02-17T17:48:04.159Z] INCOMING: GET /events
+[2026-02-17T17:48:04.160Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:48:04.160Z] INCOMING: GET /members
+[2026-02-17T17:48:04.909Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:48:04.910Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:48:22.561Z] INCOMING: GET /events
+[2026-02-17T17:48:22.563Z] INCOMING: GET /testimonials
+[2026-02-17T17:51:48.071Z] INCOMING: POST /members
+[2026-02-17T17:51:49.835Z] INCOMING: GET /members
+[2026-02-17T17:51:49.837Z] INCOMING: GET /submissions
+[2026-02-17T17:51:49.839Z] INCOMING: GET /events
+[2026-02-17T17:51:49.840Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:51:50.569Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:51:50.570Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:52:01.157Z] INCOMING: PUT /members/-Olgigx2pTSzVn8HHCCO
+[2026-02-17T17:52:03.291Z] INCOMING: GET /submissions
+[2026-02-17T17:52:03.294Z] INCOMING: GET /events
+[2026-02-17T17:52:03.294Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:52:03.295Z] INCOMING: GET /members
+[2026-02-17T17:52:04.014Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:52:04.015Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:52:17.304Z] INCOMING: GET /members
+[2026-02-17T17:56:25.756Z] INCOMING: POST /events
+[2026-02-17T17:56:27.610Z] INCOMING: GET /events
+[2026-02-17T17:56:27.612Z] INCOMING: GET /submissions
+[2026-02-17T17:56:27.614Z] INCOMING: GET /members
+[2026-02-17T17:56:27.614Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:56:28.367Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:56:28.369Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:56:38.781Z] INCOMING: GET /members
+[2026-02-17T17:56:42.939Z] INCOMING: GET /events
+[2026-02-17T17:56:54.241Z] INCOMING: GET /auth/me
+[2026-02-17T17:56:57.257Z] INCOMING: GET /submissions
+[2026-02-17T17:56:57.257Z] INCOMING: GET /events
+[2026-02-17T17:56:57.257Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:56:57.258Z] INCOMING: GET /members
+[2026-02-17T17:56:57.738Z] INCOMING: GET /events
+[2026-02-17T17:56:57.742Z] INCOMING: GET /members
+[2026-02-17T17:56:58.216Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:56:58.216Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-17T17:56:58.223Z] INCOMING: GET /testimonials/all
+[2026-02-17T17:56:58.225Z] INCOMING: GET /submissions
+[2026-02-17T17:56:59.025Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-17T17:56:59.025Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:02:06.943Z] INCOMING: PUT /events/-OlgjkjNYqwhX_es4aV8
+[2026-02-18T00:02:10.331Z] INCOMING: GET /submissions
+[2026-02-18T00:02:10.333Z] INCOMING: GET /events
+[2026-02-18T00:02:10.334Z] INCOMING: GET /testimonials/all
+[2026-02-18T00:02:10.335Z] INCOMING: GET /members
+[2026-02-18T00:02:11.038Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-18T00:02:11.039Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:02:17.054Z] INCOMING: DELETE /events/-OlgZWf7v1lI0q66xBo1
+[2026-02-18T00:02:19.381Z] INCOMING: GET /submissions
+[2026-02-18T00:02:19.383Z] INCOMING: GET /events
+[2026-02-18T00:02:19.384Z] INCOMING: GET /testimonials/all
+[2026-02-18T00:02:19.385Z] INCOMING: GET /members
+[2026-02-18T00:02:20.033Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-18T00:02:20.034Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:02:40.783Z] INCOMING: GET /events
+[2026-02-18T00:02:43.102Z] INCOMING: GET /events/scratch-your-brain-2025
+[2026-02-18T00:02:48.459Z] INCOMING: GET /events
+[2026-02-18T00:08:31.227Z] INCOMING: POST /events
+[2026-02-18T00:08:33.927Z] INCOMING: GET /events
+[2026-02-18T00:08:33.928Z] INCOMING: GET /submissions
+[2026-02-18T00:08:33.930Z] INCOMING: GET /testimonials/all
+[2026-02-18T00:08:33.931Z] INCOMING: GET /members
+[2026-02-18T00:08:34.572Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-18T00:08:34.573Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:09:32.860Z] INCOMING: PUT /events/-Oli3vIyHgNF5s2lxtqY
+[2026-02-18T00:09:34.931Z] INCOMING: GET /submissions
+[2026-02-18T00:09:34.933Z] INCOMING: GET /events
+[2026-02-18T00:09:34.934Z] INCOMING: GET /testimonials/all
+[2026-02-18T00:09:34.935Z] INCOMING: GET /members
+[2026-02-18T00:09:35.656Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-18T00:09:35.657Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:09:43.074Z] INCOMING: GET /events
+[2026-02-18T00:09:45.851Z] INCOMING: GET /events/codeclash-2025
+[2026-02-18T00:16:46.059Z] INCOMING: POST /events
+[2026-02-18T00:16:47.932Z] INCOMING: GET /events
+[2026-02-18T00:16:47.933Z] INCOMING: GET /submissions
+[2026-02-18T00:16:47.934Z] INCOMING: GET /members
+[2026-02-18T00:16:47.935Z] INCOMING: GET /testimonials/all
+[2026-02-18T00:16:48.567Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-18T00:16:48.567Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:16:55.954Z] INCOMING: GET /events
+[2026-02-18T00:17:02.308Z] INCOMING: GET /events/code-quest2025
+[2026-02-18T00:17:40.011Z] INCOMING: PUT /events/-Oli5o7SfdFcYDI9ECop
+[2026-02-18T00:17:42.079Z] INCOMING: GET /submissions
+[2026-02-18T00:17:42.081Z] INCOMING: GET /events
+[2026-02-18T00:17:42.081Z] INCOMING: GET /testimonials/all
+[2026-02-18T00:17:42.082Z] INCOMING: GET /members
+[2026-02-18T00:17:42.872Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-18T00:17:42.872Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:17:53.739Z] INCOMING: GET /events/code-quest2025
+[2026-02-18T00:21:52.590Z] INCOMING: POST /events
+[2026-02-18T00:21:54.277Z] INCOMING: GET /events
+[2026-02-18T00:21:54.278Z] INCOMING: GET /submissions
+[2026-02-18T00:21:54.280Z] INCOMING: GET /members
+[2026-02-18T00:21:54.280Z] INCOMING: GET /testimonials/all
+[2026-02-18T00:21:55.020Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-18T00:21:55.020Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:23:36.443Z] INCOMING: PUT /events/-Oli6yyD698Yd-tNxUw6
+[2026-02-18T00:23:38.501Z] INCOMING: GET /submissions
+[2026-02-18T00:23:38.503Z] INCOMING: GET /events
+[2026-02-18T00:23:38.504Z] INCOMING: GET /testimonials/all
+[2026-02-18T00:23:38.504Z] INCOMING: GET /members
+[2026-02-18T00:23:39.270Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-18T00:23:39.271Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:23:52.125Z] INCOMING: GET /events
+[2026-02-18T00:23:55.401Z] INCOMING: GET /events/scratch-your-brain-2025
+[2026-02-18T00:23:59.125Z] INCOMING: GET /events
+[2026-02-18T00:24:02.267Z] INCOMING: GET /events/scratch-your-brain-2025
+[2026-02-18T00:24:17.143Z] INCOMING: GET /events
+[2026-02-18T00:24:20.472Z] INCOMING: GET /events/codeclash-2025
+[2026-02-18T00:24:24.227Z] INCOMING: GET /events
+[2026-02-18T00:24:55.662Z] INCOMING: PUT /events/-OlgjkjNYqwhX_es4aV8
+[2026-02-18T00:24:57.745Z] INCOMING: GET /submissions
+[2026-02-18T00:24:57.747Z] INCOMING: GET /events
+[2026-02-18T00:24:57.748Z] INCOMING: GET /testimonials/all
+[2026-02-18T00:24:57.749Z] INCOMING: GET /members
+[2026-02-18T00:24:58.435Z] 📊 Admin fetching join requests. Count: 3
+[2026-02-18T00:24:58.436Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T00:25:03.907Z] INCOMING: GET /events
+[2026-02-18T00:25:07.439Z] INCOMING: GET /events/scratch-your-brain-2025
+[2026-02-18T01:00:25.286Z] INCOMING: GET /events
+[2026-02-18T01:00:25.288Z] INCOMING: GET /testimonials
+[2026-02-18T01:01:23.730Z] INCOMING: POST /submissions
+[2026-02-18T01:24:52.177Z] INCOMING: GET /testimonials/all
+[2026-02-18T01:24:52.181Z] INCOMING: GET /submissions
+[2026-02-18T01:24:52.203Z] INCOMING: GET /members
+[2026-02-18T01:24:52.204Z] INCOMING: GET /events
+[2026-02-18T01:24:52.226Z] INCOMING: GET /auth/me
+[2026-02-18T01:24:52.542Z] INCOMING: GET /members
+[2026-02-18T01:24:52.543Z] INCOMING: GET /events
+[2026-02-18T01:24:53.031Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-18T01:24:53.031Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T01:24:53.035Z] INCOMING: GET /submissions
+[2026-02-18T01:24:53.036Z] INCOMING: GET /testimonials/all
+[2026-02-18T01:24:53.036Z] INCOMING: GET /members
+[2026-02-18T01:24:53.037Z] INCOMING: GET /events
+[2026-02-18T01:24:54.019Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-18T01:24:54.020Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
+[2026-02-18T01:24:54.024Z] INCOMING: GET /testimonials/all
+[2026-02-18T01:24:54.026Z] INCOMING: GET /submissions
+[2026-02-18T01:24:54.953Z] 📊 Admin fetching join requests. Count: 4
+[2026-02-18T01:24:54.954Z] 📊 Data dump: {"-OlejHqApSMHt6IcSUZH":{"batch":"2026","course":"MCA","createdAt":"2026-02-17T08:35:08.977Z","department":"COMPUTER SCIENCE","email":"Harshbh20102@gmail.com","github":"","name":"Harsh Sharma","phone"...
