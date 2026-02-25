@@ -4,7 +4,7 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import {
   Users, Calendar, Image, MessageSquare, FileText, Download,
-  CheckCircle, XCircle, Clock, Trash2, Eye, X, RefreshCw, MapPin, Upload, UserPlus
+  CheckCircle, XCircle, Clock, Trash2, Eye, X, RefreshCw, MapPin, Upload, UserPlus, Edit
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -1238,6 +1238,7 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
   const [showRegistrationsModal, setShowRegistrationsModal] = useState(false);
   const [registrations, setRegistrations] = useState([]);
   const [loadingRegistrations, setLoadingRegistrations] = useState(false);
+  const [editingRegistration, setEditingRegistration] = useState(null);
 
   const handleViewRegistrations = async (event) => {
     setSelectedEvent(event);
@@ -1257,20 +1258,59 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
     }
   };
 
-  const handleExportRegistrations = async (eventId) => {
+  const handleEditRegistration = (reg) => {
+    setEditingRegistration(reg);
+  };
+
+  const handleDeleteRegistration = async (eventId, registrationId, name) => {
+    if (window.confirm(`Are you sure you want to delete registration for ${name}?`)) {
+      try {
+        await eventsAPI.deleteRegistration(eventId, registrationId);
+        setRegistrations(registrations.filter(r => r._id !== registrationId));
+        alert('Registration deleted successfully');
+      } catch (error) {
+        console.error('Error deleting registration:', error);
+        alert('Failed to delete registration');
+      }
+    }
+  };
+
+  const handleSaveRegistration = async (e) => {
+    e.preventDefault();
     try {
-      const response = await eventsAPI.exportRegistrations(eventId);
-      const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8;' });
+      const { _id, id, registeredAt, ...updateData } = editingRegistration;
+      const response = await eventsAPI.updateRegistration(selectedEvent._id, _id || id, updateData);
+
+      // Update local state
+      setRegistrations(registrations.map(r =>
+        (r._id === (_id || id) || r.id === (_id || id)) ? { ...r, ...response.data } : r
+      ));
+
+      setEditingRegistration(null);
+      alert('Registration updated successfully');
+    } catch (error) {
+      console.error('Error updating registration:', error);
+      alert('Failed to update registration');
+    }
+  };
+
+  const handleExportRegistrations = async (eventId, format = 'csv') => {
+    try {
+      const response = await eventsAPI.exportRegistrations(eventId, format);
+
+      const mimeType = format === 'excel' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv;charset=utf-8;';
+      const extension = format === 'excel' ? 'xlsx' : 'csv';
+      const blob = new Blob([response.data], { type: mimeType });
+
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      const filename = `${selectedEvent?.title.replace(/[^a-z0-9]/gi, '-')}-registrations-${new Date().toISOString().split('T')[0]}.csv`;
+      const filename = `${selectedEvent?.title.replace(/[^a-z0-9]/gi, '-')}-registrations-${new Date().toISOString().split('T')[0]}.${extension}`;
       link.setAttribute('download', filename);
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-      alert('Export successful!');
     } catch (error) {
       console.error('Error exporting registrations:', error);
       alert('Failed to export registrations');
@@ -1541,16 +1581,16 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
 
       {/* Registrations Modal */}
       {showRegistrationsModal && selectedEvent && (
-        <div className={`fixed inset-0 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto animate-fadeIn ${theme === 'dark' ? 'bg-black/80' : 'bg-gray-900/50'
+        <div className={`fixed inset-0 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fadeIn ${theme === 'dark' ? 'bg-black/80' : 'bg-gray-900/50'
           }`}>
-          <div className={`rounded-3xl border max-w-6xl w-full my-8 ${theme === 'dark'
-            ? 'glass-effect border-gray-800'
+          <div className={`rounded-3xl border max-w-6xl w-full max-h-[90vh] flex flex-col ${theme === 'dark'
+            ? 'bg-gray-900 border-gray-800'
             : 'bg-white border-gray-200 shadow-2xl'
             }`}>
             {/* Header */}
-            <div className={`sticky top-0 backdrop-blur-md border-b p-6 flex items-center justify-between ${theme === 'dark'
-              ? 'bg-black/50 border-gray-800'
-              : 'bg-white/90 border-gray-200'
+            <div className={`shrink-0 border-b p-6 flex items-center justify-between rounded-t-3xl ${theme === 'dark'
+              ? 'bg-gray-900 border-gray-800'
+              : 'bg-white border-gray-200'
               }`}>
               <div>
                 <h2 className={`text-3xl font-heading font-bold ${theme === 'dark' ? 'gradient-text' : 'text-gray-900'
@@ -1561,16 +1601,28 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                   }`}>{selectedEvent.title}</p>
               </div>
               <div className="flex items-center gap-3">
-                <button
-                  onClick={() => handleExportRegistrations(selectedEvent._id)}
-                  className={`flex items-center gap-2 px-4 py-2 border font-body rounded-xl transition-all ${theme === 'dark'
-                    ? 'bg-neon-cyan/10 text-neon-cyan border-neon-cyan/30 hover:bg-neon-cyan/20'
-                    : 'bg-cyan-50 text-cyan-700 border-cyan-300 hover:bg-cyan-100'
-                    }`}
-                >
-                  <Download size={18} />
-                  Export CSV
-                </button>
+                <div className="flex bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
+                  <button
+                    onClick={() => handleExportRegistrations(selectedEvent._id, 'csv')}
+                    className={`flex items-center gap-2 px-3 py-2 font-body text-sm rounded-lg transition-all ${theme === 'dark'
+                      ? 'hover:bg-gray-700 text-gray-300 hover:text-white'
+                      : 'hover:bg-white hover:shadow-sm text-gray-600 hover:text-gray-900'
+                      }`}
+                  >
+                    <Download size={16} />
+                    CSV
+                  </button>
+                  <button
+                    onClick={() => handleExportRegistrations(selectedEvent._id, 'excel')}
+                    className={`flex items-center gap-2 px-3 py-2 font-body text-sm rounded-lg transition-all ${theme === 'dark'
+                      ? 'bg-neon-cyan/20 text-neon-cyan shadow border border-neon-cyan/30'
+                      : 'bg-white text-cyan-700 shadow-sm border border-cyan-100'
+                      }`}
+                  >
+                    <Download size={16} />
+                    Excel
+                  </button>
+                </div>
                 <button
                   onClick={() => setShowRegistrationsModal(false)}
                   className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-gray-800' : 'hover:bg-gray-100'
@@ -1582,7 +1634,7 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
             </div>
 
             {/* Content */}
-            <div className="p-6">
+            <div className="px-6 pb-6 pt-2 overflow-y-auto flex-1 rounded-b-3xl">
               {loadingRegistrations ? (
                 <div className="text-center py-12">
                   <div className={`w-12 h-12 border-4 border-t-transparent rounded-full animate-spin mx-auto mb-4 ${theme === 'dark' ? 'border-neon-blue' : 'border-blue-600'
@@ -1592,7 +1644,7 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                 </div>
               ) : registrations.length > 0 ? (
                 <>
-                  <div className={`mb-4 p-4 border rounded-xl ${theme === 'dark'
+                  <div className={`mb-6 p-4 border rounded-xl mt-4 ${theme === 'dark'
                     ? 'bg-neon-blue/10 border-neon-blue/30'
                     : 'bg-blue-50 border-blue-200'
                     }`}>
@@ -1619,10 +1671,10 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                   </div>
 
                   {/* Desktop Table View */}
-                  <div className="hidden lg:block overflow-x-auto">
+                  <div className="hidden lg:block pb-4">
                     <table className="w-full">
-                      <thead>
-                        <tr className={`border-b ${theme === 'dark' ? 'border-gray-700' : 'border-gray-300'
+                      <thead className={`sticky top-0 z-10 ${theme === 'dark' ? 'bg-gray-900' : 'bg-white'}`}>
+                        <tr className={`border-b shadow-sm ${theme === 'dark' ? 'border-gray-700' : 'border-gray-300'
                           }`}>
                           <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
                             }`}>Name</th>
@@ -1636,6 +1688,8 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                             }`}>Section</th>
                           <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
                             }`}>Registered</th>
+                          <th className={`text-center py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
+                            }`}>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1661,6 +1715,26 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                                 month: 'short',
                                 day: 'numeric'
                               }) : 'N/A'}
+                            </td>
+                            <td className="py-3 px-4 flex justify-center gap-2">
+                              <button
+                                onClick={() => handleEditRegistration(reg)}
+                                className={`p-2 rounded-lg transition-colors ${theme === 'dark'
+                                  ? 'text-blue-400 hover:bg-blue-500/20'
+                                  : 'text-blue-600 hover:bg-blue-100'}`}
+                                title="Edit Registration"
+                              >
+                                <Edit size={16} />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteRegistration(selectedEvent._id, reg._id, reg.name)}
+                                className={`p-2 rounded-lg transition-colors ${theme === 'dark'
+                                  ? 'text-red-400 hover:bg-red-500/20'
+                                  : 'text-red-600 hover:bg-red-100'}`}
+                                title="Delete Registration"
+                              >
+                                <Trash2 size={16} />
+                              </button>
                             </td>
                           </tr>
                         ))}
@@ -1722,6 +1796,26 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                               }) : 'N/A'}
                             </span>
                           </div>
+
+                          {/* Actions */}
+                          <div className="flex gap-2 pt-2 mt-2 border-t border-gray-200 dark:border-gray-800">
+                            <button
+                              onClick={() => handleEditRegistration(reg)}
+                              className={`flex-1 py-2 rounded-lg transition-colors font-body text-sm flex items-center justify-center gap-2 ${theme === 'dark'
+                                ? 'bg-blue-500/10 text-blue-400 hover:bg-blue-500/20'
+                                : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}
+                            >
+                              <Edit size={16} /> Edit
+                            </button>
+                            <button
+                              onClick={() => handleDeleteRegistration(selectedEvent._id, reg._id, reg.name)}
+                              className={`flex-1 py-2 rounded-lg transition-colors font-body text-sm flex items-center justify-center gap-2 ${theme === 'dark'
+                                ? 'bg-red-500/10 text-red-400 hover:bg-red-500/20'
+                                : 'bg-red-50 text-red-600 hover:bg-red-100'}`}
+                            >
+                              <Trash2 size={16} /> Delete
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -1736,6 +1830,87 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Registration Modal */}
+      {editingRegistration && (
+        <div className={`fixed inset-0 backdrop-blur-sm z-[110] flex items-center justify-center p-4 animate-fadeIn ${theme === 'dark' ? 'bg-black/80' : 'bg-gray-900/50'}`}>
+          <div className={`rounded-xl border max-w-md w-full shadow-2xl overflow-hidden ${theme === 'dark' ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'}`}>
+            <div className={`p-4 border-b flex justify-between items-center ${theme === 'dark' ? 'border-gray-800 bg-gray-900' : 'border-gray-200 bg-gray-50'}`}>
+              <h3 className={`text-lg font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Edit Registration</h3>
+              <button onClick={() => setEditingRegistration(null)} className={theme === 'dark' ? 'text-gray-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'}>
+                <X size={20} />
+              </button>
+            </div>
+            <form onSubmit={handleSaveRegistration} className="p-4 space-y-4">
+              <div>
+                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingRegistration.name || ''}
+                  onChange={(e) => setEditingRegistration({ ...editingRegistration, name: e.target.value })}
+                  className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
+                />
+              </div>
+              <div>
+                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Registration Number</label>
+                <input
+                  type="text"
+                  required
+                  value={editingRegistration.registrationNo || ''}
+                  onChange={(e) => setEditingRegistration({ ...editingRegistration, registrationNo: e.target.value })}
+                  className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
+                />
+              </div>
+              <div>
+                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Phone Number</label>
+                <input
+                  type="text"
+                  required
+                  value={editingRegistration.phoneNumber || ''}
+                  onChange={(e) => setEditingRegistration({ ...editingRegistration, phoneNumber: e.target.value })}
+                  className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Course</label>
+                  <input
+                    type="text"
+                    value={editingRegistration.course || ''}
+                    onChange={(e) => setEditingRegistration({ ...editingRegistration, course: e.target.value })}
+                    className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
+                  />
+                </div>
+                <div>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Section</label>
+                  <input
+                    type="text"
+                    value={editingRegistration.section || ''}
+                    onChange={(e) => setEditingRegistration({ ...editingRegistration, section: e.target.value })}
+                    className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
+                  />
+                </div>
+              </div>
+              <div className="pt-4 flex justify-end gap-2 border-t mt-4 border-gray-200 dark:border-gray-800">
+                <button
+                  type="button"
+                  onClick={() => setEditingRegistration(null)}
+                  className={`px-4 py-2 rounded-lg font-body text-sm transition-colors ${theme === 'dark' ? 'hover:bg-gray-800 text-gray-300' : 'hover:bg-gray-100 text-gray-700'}`}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className={`px-4 py-2 rounded-lg font-body text-sm font-medium transition-colors ${theme === 'dark' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

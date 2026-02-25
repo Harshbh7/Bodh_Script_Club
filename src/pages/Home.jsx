@@ -103,10 +103,10 @@ const Home = () => {
   ];
 
   const galleryImages = [
-    { id: 1, url: 'https://i.ibb.co/fzWTpvhY/img2.jpg' },
-    { id: 2, url: 'https://i.ibb.co/pcgbbqW/img6.jpg' },
-    { id: 3, url: 'https://i.ibb.co/fV4kB7bK/img3.jpg' },
-    { id: 4, url: 'https://i.ibb.co/GfSHfcsy/img4.jpg' },
+    { id: 1, url: 'https://ik.imagekit.io/jq3syqcml/WhatsApp%20Image%202026-01-16%20at%2011.15.34%20AM.jpeg' },
+    { id: 2, url: 'https://ik.imagekit.io/jq3syqcml/WhatsApp%20Image%202026-01-16%20at%2011.15.35%20AM.jpeg' },
+    { id: 3, url: 'https://ik.imagekit.io/jq3syqcml/WhatsApp%20Image%202026-01-16%20at%2011.15.32%20AM.jpeg' },
+    { id: 4, url: 'https://ik.imagekit.io/jq3syqcml/WhatsApp%20Image%202026-01-16%20at%2011.15.28%20AM%20(1).jpeg' },
     { id: 5, url: 'https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?w=500' },
   ];
 
@@ -384,8 +384,8 @@ const Home = () => {
               <Link
                 to="/join"
                 className={`inline-flex items-center gap-2 px-8 py-4 rounded-xl font-body font-semibold text-lg hover:scale-105 transition-all duration-300 shadow-lg ${theme === 'dark'
-                    ? 'bg-gradient-to-r from-neon-blue via-neon-purple to-neon-pink hover:shadow-neon-blue/50 text-white'
-                    : 'bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white hover:shadow-blue-500/50'
+                  ? 'bg-gradient-to-r from-neon-blue via-neon-purple to-neon-pink hover:shadow-neon-blue/50 text-white'
+                  : 'bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white hover:shadow-blue-500/50'
                   }`}
               >
                 <span>Join Now</span>

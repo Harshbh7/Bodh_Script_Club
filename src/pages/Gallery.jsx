@@ -30,7 +30,7 @@ const Gallery = () => {
   useEffect(() => {
     if (isPlaying && selectedGallery && selectedGallery.images.length > 1) {
       const interval = setInterval(() => {
-        setCurrentImageIndex((prev) => 
+        setCurrentImageIndex((prev) =>
           prev === selectedGallery.images.length - 1 ? 0 : prev + 1
         );
       }, 3000); // Change image every 3 seconds
@@ -54,7 +54,7 @@ const Gallery = () => {
   useEffect(() => {
     const handleKeyboard = (e) => {
       if (!selectedGallery) return;
-      
+
       if (e.key === 'ArrowLeft') {
         handlePrevImage();
       } else if (e.key === 'ArrowRight') {
@@ -64,7 +64,7 @@ const Gallery = () => {
         setIsPlaying(!isPlaying);
       }
     };
-    
+
     window.addEventListener('keydown', handleKeyboard);
     return () => window.removeEventListener('keydown', handleKeyboard);
   }, [selectedGallery, currentImageIndex, isPlaying]);
@@ -74,29 +74,29 @@ const Gallery = () => {
       const params = selectedCategory !== 'all' ? { category: selectedCategory } : {};
       const { data } = await galleryAPI.getAll(params);
       console.log('Gallery data received:', data);
-      
+
       const list = Array.isArray(data) ? data : (data?.data ?? data?.gallery ?? []);
       console.log('Gallery list:', list);
-      
+
       // Transform data to match component structure
       const transformedList = list.map(item => {
         // If images is array of strings, convert to array of objects
-        const images = Array.isArray(item.images) 
+        const images = Array.isArray(item.images)
           ? item.images.map((img, idx) => {
-              if (typeof img === 'string') {
-                return { url: img, caption: '', order: idx };
-              }
-              return img;
-            })
+            if (typeof img === 'string') {
+              return { url: img, caption: '', order: idx };
+            }
+            return img;
+          })
           : [];
-        
+
         return {
           ...item,
           images,
           coverImageIndex: 0 // Always use first image as cover
         };
       });
-      
+
       console.log('Transformed gallery list:', transformedList);
       setGalleries(transformedList.length > 0 ? transformedList : demoGalleries);
     } catch (error) {
@@ -116,6 +116,20 @@ const Gallery = () => {
   ];
 
   const demoGalleries = [
+    {
+      _id: 4,
+      eventName: 'Club Session 2026',
+      eventDate: '2026-01-16',
+      category: 'event',
+      description: 'Recent club session and activities.',
+      coverImageIndex: 0,
+      images: [
+        { url: 'https://ik.imagekit.io/jq3syqcml/WhatsApp%20Image%202026-01-16%20at%2011.15.34%20AM.jpeg', caption: 'Session photo 1', order: 0 },
+        { url: 'https://ik.imagekit.io/jq3syqcml/WhatsApp%20Image%202026-01-16%20at%2011.15.35%20AM.jpeg', caption: 'Session photo 2', order: 1 },
+        { url: 'https://ik.imagekit.io/jq3syqcml/WhatsApp%20Image%202026-01-16%20at%2011.15.32%20AM.jpeg', caption: 'Session photo 3', order: 2 },
+        { url: 'https://ik.imagekit.io/jq3syqcml/WhatsApp%20Image%202026-01-16%20at%2011.15.28%20AM%20(1).jpeg', caption: 'Session photo 4', order: 3 },
+      ]
+    },
     {
       _id: 1,
       eventName: 'Tech Summit 2024',
@@ -174,14 +188,14 @@ const Gallery = () => {
 
   const handleNextImage = () => {
     if (!selectedGallery) return;
-    setCurrentImageIndex((prev) => 
+    setCurrentImageIndex((prev) =>
       prev === selectedGallery.images.length - 1 ? 0 : prev + 1
     );
   };
 
   const handlePrevImage = () => {
     if (!selectedGallery) return;
-    setCurrentImageIndex((prev) => 
+    setCurrentImageIndex((prev) =>
       prev === 0 ? selectedGallery.images.length - 1 : prev - 1
     );
   };
@@ -203,10 +217,10 @@ const Gallery = () => {
       {/* Hero Section */}
       <section className="py-20 px-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-radial from-neon-purple/10 via-transparent to-transparent"></div>
-        
+
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-3 mb-6">          
+            <div className="inline-flex items-center gap-3 mb-6">
               <h1 className="text-6xl md:text-8xl font-heading font-bold gradient-text">
                 GALLERY
               </h1>
@@ -222,11 +236,10 @@ const Gallery = () => {
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-6 py-3 rounded-xl font-body font-medium transition-all duration-300 ${
-                  selectedCategory === cat.id
+                className={`px-6 py-3 rounded-xl font-body font-medium transition-all duration-300 ${selectedCategory === cat.id
                     ? 'bg-gradient-to-r from-neon-blue to-neon-purple text-white'
                     : 'glass-effect text-gray-300 hover:text-white'
-                }`}
+                  }`}
               >
                 {cat.label}
               </button>
@@ -240,7 +253,7 @@ const Gallery = () => {
                 const images = gallery.images || [];
                 const coverImage = images[gallery.coverImageIndex || 0]?.url || images[0]?.url || gallery.coverImage;
                 const imageCount = images.length;
-                
+
                 return (
                   <div
                     key={gallery._id || idx}
@@ -253,7 +266,7 @@ const Gallery = () => {
                         alt={gallery.eventName}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                       />
-                      
+
                       {/* Play Button Overlay */}
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                         <div className="w-20 h-20 rounded-full bg-gradient-to-br from-neon-blue to-neon-purple flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300">
@@ -324,7 +337,7 @@ const Gallery = () => {
                 <X size={20} />
                 <span className="font-body hidden sm:inline">Close</span>
               </button>
-              
+
               {/* Play/Pause Button */}
               {selectedGallery.images.length > 1 && (
                 <button
@@ -365,7 +378,7 @@ const Gallery = () => {
                 alt={selectedGallery.images[currentImageIndex]?.caption || `Image ${currentImageIndex + 1}`}
                 className="w-full h-auto max-h-[60vh] md:max-h-[70vh] object-contain rounded-2xl mx-auto"
               />
-              
+
               {/* Image Caption */}
               {selectedGallery.images[currentImageIndex]?.caption && (
                 <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 px-6 py-3 glass-effect rounded-xl max-w-2xl">
@@ -408,11 +421,10 @@ const Gallery = () => {
                         setCurrentImageIndex(idx);
                         setIsPlaying(false);
                       }}
-                      className={`flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 transition-all duration-300 ${
-                        idx === currentImageIndex
+                      className={`flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 transition-all duration-300 ${idx === currentImageIndex
                           ? 'border-neon-blue scale-110'
                           : 'border-gray-700 hover:border-gray-500'
-                      }`}
+                        }`}
                     >
                       <LazyImage
                         src={imgUrl}
