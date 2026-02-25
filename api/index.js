@@ -345,8 +345,67 @@ export default async function handler(req, res) {
       });
     }
 
+    // Export registrations for an event (admin only)
+    if (method === 'GET' && path.includes('/registrations/export')) {
+      await requireAdmin(req);
+      const eventId = path.split('/')[2];
+      const format = req.query.format || 'csv'; // default to csv
+
+      const registrationsSnapshot = await db.ref(`eventRegistrations/${eventId}`).once('value');
+      const registrationsData = registrationsSnapshot.val() || {};
+
+      const registrations = Object.keys(registrationsData).map(key => ({
+        id: key,
+        ...registrationsData[key],
+      })).sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt));
+
+      if (registrations.length === 0) {
+        return res.status(404).json({ message: 'No registrations found to export' });
+      }
+
+      const headers = ['Name', 'Registration No', 'Phone', 'WhatsApp', 'Course', 'Department', 'Year', 'Section', 'Team Name', 'Team Members', 'Payment Status', 'Registered At'];
+
+      const rows = registrations.map(reg => [
+        reg.name,
+        reg.registrationNo,
+        reg.phoneNumber,
+        reg.whatsappNumber || '',
+        reg.course || '',
+        reg.department || '',
+        reg.year || '',
+        reg.section || '',
+        reg.teamName || '',
+        (reg.teamMembers || []).map(m => m.name).join(', ') || '',
+        reg.paymentStatus || '',
+        reg.registeredAt ? new Date(reg.registeredAt).toLocaleString() : ''
+      ]);
+
+      if (format === 'excel') {
+        const xlsx = await import('xlsx');
+        const worksheet = xlsx.utils.aoa_to_sheet([headers, ...rows]);
+        const workbook = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(workbook, worksheet, 'Registrations');
+
+        const buffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="registrations_${eventId}.xlsx"`);
+        return res.send(buffer);
+      } else {
+        // CSV format
+        const csvContent = [
+          headers.join(','),
+          ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        ].join('\n');
+
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', `attachment; filename="registrations_${eventId}.csv"`);
+        return res.send(csvContent);
+      }
+    }
+
     // Get registrations for an event (admin only)
-    if (method === 'GET' && path.includes('/registrations')) {
+    if (method === 'GET' && path.includes('/registrations') && !path.includes('/export')) {
       await requireAdmin(req);
       const eventId = path.split('/')[2];
 
@@ -359,6 +418,34 @@ export default async function handler(req, res) {
       })).sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt));
 
       return res.json(registrations);
+    }
+
+    // Update registration (admin only)
+    if (method === 'PUT' && path.match(/^\/events\/[^/]+\/registrations\/[^/]+$/)) {
+      await requireAdmin(req);
+      const parts = path.split('/');
+      const eventId = parts[2];
+      const registrationId = parts[4];
+
+      await db.ref(`eventRegistrations/${eventId}/${registrationId}`).update(body);
+
+      const updatedSnapshot = await db.ref(`eventRegistrations/${eventId}/${registrationId}`).once('value');
+      return res.json({ id: registrationId, ...updatedSnapshot.val() });
+    }
+
+    // Delete registration (admin only)
+    if (method === 'DELETE' && path.match(/^\/events\/[^/]+\/registrations\/[^/]+$/)) {
+      await requireAdmin(req);
+      const parts = path.split('/');
+      const eventId = parts[2];
+      const registrationId = parts[4];
+
+      await db.ref(`eventRegistrations/${eventId}/${registrationId}`).remove();
+
+      // Decrement registration count
+      await db.ref(`events/${eventId}/registrationCount`).transaction(count => Math.max(0, (count || 0) - 1));
+
+      return res.json({ message: 'Registration deleted' });
     }
 
     // Check if user is registered for event
