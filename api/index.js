@@ -314,6 +314,7 @@ export default async function handler(req, res) {
       const registrationData = {
         eventId,
         name: body.name.trim(),
+        email: body.email?.trim() || '',
         registrationNo: regNo,
         phoneNumber: body.phoneNumber.trim(),
         whatsappNumber: body.whatsappNumber?.trim() || body.phoneNumber.trim(),
@@ -363,10 +364,11 @@ export default async function handler(req, res) {
         return res.status(404).json({ message: 'No registrations found to export' });
       }
 
-      const headers = ['Name', 'Registration No', 'Phone', 'WhatsApp', 'Course', 'Department', 'Year', 'Section', 'Team Name', 'Team Members', 'Payment Status', 'Registered At'];
+      const headers = ['Name', 'Email', 'Registration No', 'Phone', 'WhatsApp', 'Course', 'Department', 'Year', 'Section', 'Team Name', 'Team Members', 'Payment Status', 'Registered At'];
 
       const rows = registrations.map(reg => [
         reg.name,
+        reg.email || '',
         reg.registrationNo,
         reg.phoneNumber,
         reg.whatsappNumber || '',
@@ -404,6 +406,110 @@ export default async function handler(req, res) {
       }
     }
 
+    // Bulk register from Excel (admin only)
+    if (method === 'POST' && path.match(/^\/events\/[^/]+\/registrations\/bulk$/)) {
+      await requireAdmin(req);
+      const eventId = path.split('/')[2];
+      const registrations = body.registrations;
+
+      if (!Array.isArray(registrations) || registrations.length === 0) {
+        return res.status(400).json({ message: 'No registrations provided' });
+      }
+
+      // Find event
+      const eventSnapshot = await db.ref(`events/${eventId}`).once('value');
+      if (!eventSnapshot.exists()) {
+        return res.status(404).json({ message: 'Event not found' });
+      }
+      const eventData = eventSnapshot.val();
+
+      // Get existing registrations to check for duplicates
+      const existingSnapshot = await db.ref(`eventRegistrations/${eventId}`).once('value');
+      const existingData = existingSnapshot.val() || {};
+      const existingRegNos = new Set(
+        Object.values(existingData)
+          .map(r => r.registrationNo?.toUpperCase())
+          .filter(Boolean)
+      );
+
+      let successCount = 0;
+      let duplicateCount = 0;
+      let errorCount = 0;
+      const errors = [];
+
+      for (let i = 0; i < registrations.length; i++) {
+        const row = registrations[i];
+        try {
+          // Flexible column mapping
+          const regNoRaw = row['Registration No'] || row['regNo'] || row['registrationNo'] || row['Roll No'] || row['Registration number'] || row['Registration Number'];
+
+          if (!regNoRaw) {
+            errorCount++;
+            errors.push(`Row ${i + 1}: Missing Registration Number`);
+            continue;
+          }
+
+          const regNo = String(regNoRaw).trim().toUpperCase();
+
+          if (existingRegNos.has(regNo)) {
+            duplicateCount++;
+            continue; // Skip duplicate
+          }
+
+          const name = row['Name'] || row['name'] || row['Student Name'] || 'Unknown';
+          const phone = String(row['Phone Number'] || row['Phone'] || row['phoneNumber'] || row['Mobile'] || '').trim();
+          const whatsapp = String(row['WhatsApp Number'] || row['WhatsApp'] || row['whatsappNumber'] || phone).trim();
+          const course = String(row['Course'] || row['course'] || row['Program'] || 'B.Tech').trim();
+          const section = String(row['Section'] || row['section'] || row['Batch'] || 'A').trim();
+          const dept = String(row['Department'] || row['department'] || row['Branch'] || 'CSE').trim();
+          const year = String(row['Year'] || row['year'] || '1').trim();
+          const paymentStatus = String(row['Payment Status'] || row['paymentStatus'] || (eventData.isPaid ? 'paid' : 'free')).trim().toLowerCase();
+
+          const registrationData = {
+            eventId,
+            name: String(name).trim(),
+            registrationNo: regNo,
+            phoneNumber: phone,
+            whatsappNumber: whatsapp,
+            section: section,
+            department: dept,
+            year: year,
+            course: course,
+            isTeamRegistration: false,
+            paymentStatus: paymentStatus,
+            registeredAt: new Date().toISOString(),
+            importedViaExcel: true,
+          };
+
+          const newRegRef = db.ref(`eventRegistrations/${eventId}`).push();
+          await newRegRef.set(registrationData);
+
+          existingRegNos.add(regNo); // Add to set to prevent duplicates within the same file
+          successCount++;
+        } catch (err) {
+          errorCount++;
+          errors.push(`Row ${i + 1} (${row['Name'] || 'Unknown'}): ${err.message}`);
+        }
+      }
+
+      // Update total registration count
+      if (successCount > 0) {
+        await db.ref(`events/${eventId}/registrationCount`).transaction(count => (count || 0) + successCount);
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: `Successfully imported ${successCount} registrations.`,
+        stats: {
+          total: registrations.length,
+          success: successCount,
+          duplicates: duplicateCount,
+          errors: errorCount,
+        },
+        errorDetails: errors.length > 0 ? errors : undefined
+      });
+    }
+
     // Get registrations for an event (admin only)
     if (method === 'GET' && path.includes('/registrations') && !path.includes('/export')) {
       await requireAdmin(req);
@@ -422,10 +528,13 @@ export default async function handler(req, res) {
 
     // Update registration (admin only)
     if (method === 'PUT' && path.match(/^\/events\/[^/]+\/registrations\/[^/]+$/)) {
+      console.log('--- ENTERED PUT REGISTRATION ROUTE ---');
       await requireAdmin(req);
       const parts = path.split('/');
       const eventId = parts[2];
       const registrationId = parts[4];
+      console.log(`Updating registration ID: ${registrationId} for Event ID: ${eventId}`);
+      console.log('Update body:', body);
 
       await db.ref(`eventRegistrations/${eventId}/${registrationId}`).update(body);
 
@@ -435,10 +544,12 @@ export default async function handler(req, res) {
 
     // Delete registration (admin only)
     if (method === 'DELETE' && path.match(/^\/events\/[^/]+\/registrations\/[^/]+$/)) {
+      console.log('--- ENTERED DELETE REGISTRATION ROUTE ---');
       await requireAdmin(req);
       const parts = path.split('/');
       const eventId = parts[2];
       const registrationId = parts[4];
+      console.log(`Deleting registration ID: ${registrationId} for Event ID: ${eventId}`);
 
       await db.ref(`eventRegistrations/${eventId}/${registrationId}`).remove();
 
