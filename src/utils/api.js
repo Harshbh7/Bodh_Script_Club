@@ -140,6 +140,7 @@ export const eventsAPI = {
   delete: (id) => api.delete(`/events/${id}`),
   addGalleryImage: (id, data) => api.post(`/events/${id}/gallery`, data),
   deleteGalleryImage: (id, imageId) => api.delete(`/events/${id}/gallery/${imageId}`),
+  bulkRegister: (id, data) => api.post(`/events/${id}/registrations/bulk`, { registrations: data }),
 };
 
 // Members API

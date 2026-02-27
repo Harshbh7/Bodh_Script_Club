@@ -18,6 +18,7 @@ const EventDetail = () => {
   const [showRegistrationModal, setShowRegistrationModal] = useState(false);
   const [registrationData, setRegistrationData] = useState({
     name: '',
+    email: '',
     registrationNo: '',
     phoneNumber: '',
     whatsappNumber: '',
@@ -216,6 +217,7 @@ const EventDetail = () => {
         setShowRegistrationModal(false);
         setRegistrationData({
           name: '',
+          email: '',
           registrationNo: '',
           phoneNumber: '',
           whatsappNumber: '',
@@ -285,16 +287,16 @@ const EventDetail = () => {
       {/* Hero Section */}
       <section className="pt-32 pb-12 px-4 relative overflow-hidden">
         <div className={`absolute inset-0 ${theme === 'dark'
-            ? 'bg-gradient-radial from-neon-blue/10 via-transparent to-transparent'
-            : 'bg-gradient-radial from-blue-100/30 via-transparent to-transparent'
+          ? 'bg-gradient-radial from-neon-blue/10 via-transparent to-transparent'
+          : 'bg-gradient-radial from-blue-100/30 via-transparent to-transparent'
           }`}></div>
 
         <div className="max-w-7xl mx-auto relative z-10">
           <Link
             to="/events"
             className={`inline-flex items-center gap-2 transition-colors ${theme === 'dark'
-                ? 'text-neon-cyan hover:text-white'
-                : 'text-blue-600 hover:text-blue-700'
+              ? 'text-neon-cyan hover:text-white'
+              : 'text-blue-600 hover:text-blue-700'
               }`}
           >
             <ArrowLeft size={20} />
@@ -309,8 +311,8 @@ const EventDetail = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Event Image */}
             <div className={`relative h-96 lg:h-auto rounded-2xl overflow-hidden border ${theme === 'dark'
-                ? 'glass-effect border-gray-800'
-                : 'bg-white border-gray-200 shadow-lg'
+              ? 'glass-effect border-gray-800'
+              : 'bg-white border-gray-200 shadow-lg'
               }`}>
               <LazyImage
                 src={event.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80'}
@@ -371,8 +373,8 @@ const EventDetail = () => {
                     <span
                       key={idx}
                       className={`px-3 py-1 rounded-full text-xs font-mono ${theme === 'dark'
-                          ? 'bg-neon-blue/10 border border-neon-blue/30 text-neon-cyan'
-                          : 'bg-blue-100 border border-blue-300 text-blue-700'
+                        ? 'bg-neon-blue/10 border border-neon-blue/30 text-neon-cyan'
+                        : 'bg-blue-100 border border-blue-300 text-blue-700'
                         }`}
                     >
                       {tag}
@@ -392,8 +394,8 @@ const EventDetail = () => {
 
               {event.status === 'completed' && (
                 <div className={`p-4 border rounded-xl text-center ${theme === 'dark'
-                    ? 'bg-gray-800/50 border-gray-700'
-                    : 'bg-gray-100 border-gray-300'
+                  ? 'bg-gray-800/50 border-gray-700'
+                  : 'bg-gray-100 border-gray-300'
                   }`}>
                   <p className={`font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
                     }`}>This event has ended</p>
@@ -436,8 +438,8 @@ const EventDetail = () => {
                   <div
                     key={idx}
                     className={`relative aspect-square rounded-xl overflow-hidden border group cursor-pointer ${theme === 'dark'
-                        ? 'glass-effect border-gray-800'
-                        : 'bg-white border-gray-200 shadow-md hover:shadow-lg'
+                      ? 'glass-effect border-gray-800'
+                      : 'bg-white border-gray-200 shadow-md hover:shadow-lg'
                       }`}
                     onClick={() => openGalleryPlayer(idx)}
                   >
@@ -566,8 +568,8 @@ const EventDetail = () => {
                           setIsPlaying(false);
                         }}
                         className={`flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 transition-all duration-300 ${idx === currentImageIndex
-                            ? 'border-neon-blue scale-105 shadow-lg shadow-neon-blue/50'
-                            : 'border-gray-700 hover:border-gray-500 opacity-70 hover:opacity-100'
+                          ? 'border-neon-blue scale-105 shadow-lg shadow-neon-blue/50'
+                          : 'border-gray-700 hover:border-gray-500 opacity-70 hover:opacity-100'
                           }`}
                       >
                         <LazyImage

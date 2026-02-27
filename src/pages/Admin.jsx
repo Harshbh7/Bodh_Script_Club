@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import * as XLSX from 'xlsx';
 import {
   Users, Calendar, Image, MessageSquare, FileText, Download,
-  CheckCircle, XCircle, Clock, Trash2, Eye, X, RefreshCw, MapPin, Upload, UserPlus, Edit
+  CheckCircle, XCircle, Clock, Trash2, Eye, X, RefreshCw, MapPin, Upload, UserPlus, Edit, FileSpreadsheet
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -735,7 +736,7 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
               : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
               }`}
           >
-            <Download size={18} />
+            <Download size={20} />
             Export to Excel
           </button>
         </div>
@@ -844,7 +845,7 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                                 }`}
                               title="Approve"
                             >
-                              <CheckCircle size={18} className={
+                              <CheckCircle size={20} className={
                                 theme === 'dark' ? 'text-green-400' : 'text-green-600'
                               } />
                             </button>
@@ -874,7 +875,7 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                                 }`}
                               title="Reject"
                             >
-                              <XCircle size={18} className={
+                              <XCircle size={20} className={
                                 theme === 'dark' ? 'text-red-400' : 'text-red-600'
                               } />
                             </button>
@@ -903,7 +904,7 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                               }`}
                             title="Delete Submission"
                           >
-                            <Trash2 size={18} className={
+                            <Trash2 size={20} className={
                               theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
                             } />
                           </button>
@@ -916,7 +917,7 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                               }`}
                             title="View Details"
                           >
-                            <Eye size={18} className={
+                            <Eye size={20} className={
                               theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
                             } />
                           </button>
@@ -1145,7 +1146,7 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                         : 'bg-green-50 text-green-700 border-green-300 hover:bg-green-100'
                         }`}
                     >
-                      <CheckCircle size={16} />
+                      <CheckCircle size={20} />
                       Approve
                     </button>
                   )}
@@ -1171,7 +1172,7 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                         : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100'
                         }`}
                     >
-                      <XCircle size={16} />
+                      <XCircle size={20} />
                       Reject
                     </button>
                   )}
@@ -1197,7 +1198,7 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                       }`}
                     title="Delete"
                   >
-                    <Trash2 size={16} />
+                    <Trash2 size={20} />
                     Delete
                   </button>
                   <button
@@ -1208,7 +1209,7 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                       : 'bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100'
                       }`}
                   >
-                    <Eye size={16} />
+                    <Eye size={20} />
                     {expandedRow === submission._id ? 'Less' : 'More'}
                   </button>
                 </div>
@@ -1240,6 +1241,8 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
   const [loadingRegistrations, setLoadingRegistrations] = useState(false);
   const [editingRegistration, setEditingRegistration] = useState(null);
 
+  const fileInputRef = useRef(null);
+
   const handleViewRegistrations = async (event) => {
     setSelectedEvent(event);
     setShowRegistrationsModal(true);
@@ -1266,7 +1269,7 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
     if (window.confirm(`Are you sure you want to delete registration for ${name}?`)) {
       try {
         await eventsAPI.deleteRegistration(eventId, registrationId);
-        setRegistrations(registrations.filter(r => r._id !== registrationId));
+        setRegistrations(registrations.filter(r => (r._id !== registrationId && r.id !== registrationId)));
         alert('Registration deleted successfully');
       } catch (error) {
         console.error('Error deleting registration:', error);
@@ -1292,6 +1295,65 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
       console.error('Error updating registration:', error);
       alert('Failed to update registration');
     }
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+
+        // Add raw: false so we get formatted text (e.g. for dates) instead of Excel serial numbers
+        const json = XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
+
+        console.log("Parsed Excel Data:", json);
+
+        if (json.length === 0) {
+          alert('Excel file is empty or formatted incorrectly.');
+          return;
+        }
+
+        const confirmUpload = window.confirm(`Found ${json.length} rows in the excel file. Upload and register them?`);
+        if (!confirmUpload) return;
+
+        setLoadingRegistrations(true);
+
+        const response = await eventsAPI.bulkRegister(selectedEvent._id, json);
+
+        if (response?.data?.success) {
+          const stats = response.data.stats;
+          let msg = `Successfully registered ${stats.success} students.`;
+          if (stats.duplicates > 0) msg += `\\nSkipped ${stats.duplicates} duplicates.`;
+          if (stats.errors > 0) msg += `\\nEncountered ${stats.errors} errors.`;
+
+          if (response.data.errorDetails && response.data.errorDetails.length > 0) {
+            console.warn("Upload Warnings/Errors:", response.data.errorDetails);
+            alert(msg + "\\nCheck console for specific error details.");
+          } else {
+            alert(msg);
+          }
+
+          // Refetch registrations
+          const refreshData = await eventsAPI.getRegistrations(selectedEvent._id);
+          const regs = Array.isArray(refreshData.data) ? refreshData.data : (refreshData.data.registrations || []);
+          setRegistrations(regs.map(r => ({ ...r, _id: r.id || r._id })));
+        }
+
+      } catch (error) {
+        console.error('Error processing excel file:', error);
+        alert('Failed to process excel file. Ensure it is a valid format.');
+      } finally {
+        if (fileInputRef.current) fileInputRef.current.value = ''; // Reset input
+        setLoadingRegistrations(false);
+      }
+    };
+    reader.readAsArrayBuffer(file);
   };
 
   const handleExportRegistrations = async (eventId, format = 'csv') => {
@@ -1503,7 +1565,7 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                       : 'bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100'
                       }`}
                   >
-                    <Eye size={14} />
+                    <Eye size={20} />
                     Edit
                   </button>
                   <button
@@ -1514,7 +1576,7 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                       : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100'
                       }`}
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={20} />
                     Delete
                   </button>
                 </div>
@@ -1609,7 +1671,7 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                       : 'hover:bg-white hover:shadow-sm text-gray-600 hover:text-gray-900'
                       }`}
                   >
-                    <Download size={16} />
+                    <Download size={20} />
                     CSV
                   </button>
                   <button
@@ -1619,10 +1681,32 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                       : 'bg-white text-cyan-700 shadow-sm border border-cyan-100'
                       }`}
                   >
-                    <Download size={16} />
+                    <Download size={20} />
                     Excel
                   </button>
                 </div>
+
+                {/* Upload Excel Button */}
+                <input
+                  type="file"
+                  accept=".xlsx, .xls, .csv"
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`flex items-center gap-2 px-3 py-2 font-body text-sm rounded-xl transition-all ${theme === 'dark'
+                    ? 'bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:shadow-neon'
+                    : 'bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:shadow-lg'
+                    }`}
+                  title="Upload Excel generated from Google Forms"
+                >
+                  <FileSpreadsheet size={16} />
+                  Upload
+                </button>
+
                 <button
                   onClick={() => setShowRegistrationsModal(false)}
                   className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-gray-800' : 'hover:bg-gray-100'
@@ -1679,6 +1763,8 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                           <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
                             }`}>Name</th>
                           <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
+                            }`}>Email</th>
+                          <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
                             }`}>Reg. No</th>
                           <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
                             }`}>Phone</th>
@@ -1700,6 +1786,8 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                             }`}>
                             <td className={`py-3 px-4 font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
                               }`}>{reg.name}</td>
+                            <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+                              }`}>{reg.email || 'N/A'}</td>
                             <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
                               }`}>{reg.registrationNo}</td>
                             <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
@@ -1724,16 +1812,16 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                                   : 'text-blue-600 hover:bg-blue-100'}`}
                                 title="Edit Registration"
                               >
-                                <Edit size={16} />
+                                <Edit size={20} />
                               </button>
                               <button
-                                onClick={() => handleDeleteRegistration(selectedEvent._id, reg._id, reg.name)}
+                                onClick={() => handleDeleteRegistration(selectedEvent._id, reg._id || reg.id, reg.name)}
                                 className={`p-2 rounded-lg transition-colors ${theme === 'dark'
                                   ? 'text-red-400 hover:bg-red-500/20'
                                   : 'text-red-600 hover:bg-red-100'}`}
                                 title="Delete Registration"
                               >
-                                <Trash2 size={16} />
+                                <Trash2 size={20} />
                               </button>
                             </td>
                           </tr>
@@ -1760,7 +1848,7 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                               {reg.name}
                             </h3>
                             <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                              }`}>{reg.registrationNo}</p>
+                              }`}>{reg.email || 'No email'} • {reg.registrationNo}</p>
                           </div>
                         </div>
 
@@ -1805,15 +1893,15 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                                 ? 'bg-blue-500/10 text-blue-400 hover:bg-blue-500/20'
                                 : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}
                             >
-                              <Edit size={16} /> Edit
+                              <Edit size={20} /> Edit
                             </button>
                             <button
-                              onClick={() => handleDeleteRegistration(selectedEvent._id, reg._id, reg.name)}
+                              onClick={() => handleDeleteRegistration(selectedEvent._id, reg._id || reg.id, reg.name)}
                               className={`flex-1 py-2 rounded-lg transition-colors font-body text-sm flex items-center justify-center gap-2 ${theme === 'dark'
                                 ? 'bg-red-500/10 text-red-400 hover:bg-red-500/20'
                                 : 'bg-red-50 text-red-600 hover:bg-red-100'}`}
                             >
-                              <Trash2 size={16} /> Delete
+                              <Trash2 size={20} /> Delete
                             </button>
                           </div>
                         </div>
@@ -1852,6 +1940,16 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                   required
                   value={editingRegistration.name || ''}
                   onChange={(e) => setEditingRegistration({ ...editingRegistration, name: e.target.value })}
+                  className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
+                />
+              </div>
+              <div>
+                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Email</label>
+                <input
+                  type="email"
+                  required
+                  value={editingRegistration.email || ''}
+                  onChange={(e) => setEditingRegistration({ ...editingRegistration, email: e.target.value })}
                   className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
                 />
               </div>
@@ -2075,7 +2173,7 @@ const TestimonialsContent = ({ testimonials, onUpdateStatus, onDelete }) => {
                           : 'bg-green-50 text-green-700 border-green-300 hover:bg-green-100'
                           }`}
                       >
-                        <CheckCircle size={16} />
+                        <CheckCircle size={20} />
                         Approve
                       </button>
                     )}
@@ -2088,7 +2186,7 @@ const TestimonialsContent = ({ testimonials, onUpdateStatus, onDelete }) => {
                           : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100'
                           }`}
                       >
-                        <XCircle size={16} />
+                        <XCircle size={20} />
                         Reject
                       </button>
                     )}
@@ -2113,7 +2211,7 @@ const TestimonialsContent = ({ testimonials, onUpdateStatus, onDelete }) => {
                         : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-red-50 hover:text-red-700 hover:border-red-300'
                         }`}
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={20} />
                       Delete
                     </button>
                   </div>
@@ -2338,7 +2436,7 @@ const MembersContent = ({ members, onCreate, onEdit, onDelete }) => {
                     : 'bg-cyan-50 text-cyan-700 border-cyan-300 hover:bg-cyan-100'
                     }`}
                 >
-                  <Eye size={14} />
+                  <Eye size={20} />
                   Edit
                 </button>
                 <button
@@ -2349,7 +2447,7 @@ const MembersContent = ({ members, onCreate, onEdit, onDelete }) => {
                     : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100'
                     }`}
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={20} />
                   Delete
                 </button>
               </div>
@@ -2426,7 +2524,7 @@ const StudentsContent = ({ students }) => {
             : 'bg-gradient-to-r from-green-600 to-emerald-600 hover:shadow-lg'
             }`}
         >
-          <Download size={18} />
+          <Download size={20} />
           Export to Excel
         </button>
       </div>
@@ -2574,7 +2672,11 @@ const CreateModal = ({ type, onClose, onSuccess }) => {
           await eventsAPI.create(dataToSubmit);
           break;
         case 'member':
-          await membersAPI.create(dataToSubmit);
+          const memberDataToCreate = { ...dataToSubmit };
+          if (memberDataToCreate.role === 'other' && memberDataToCreate.customRole) {
+            memberDataToCreate.role = memberDataToCreate.customRole;
+          }
+          await membersAPI.create(memberDataToCreate);
           break;
         case 'submission':
           await submissionsAPI.create({ ...dataToSubmit, status: 'approved' });
@@ -3147,8 +3249,13 @@ const CreateModal = ({ type, onClose, onSuccess }) => {
                       : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
                       }`}
                   >
+                    <option value="faculty-incharge">Faculty Incharge</option>
+                    <option value="faculty-member">Faculty Member</option>
+                    <option value="hod">HOD</option>
+                    <option value="hos">HOS</option>
                     <option value="president">President</option>
                     <option value="vice-president">Vice President</option>
+                    <option value="coordinator">Coordinator</option>
                     <option value="event-coordinator">Event Coordinator</option>
                     <option value="technical-lead">Technical Lead</option>
                     <option value="developer">Developer</option>
@@ -3158,6 +3265,26 @@ const CreateModal = ({ type, onClose, onSuccess }) => {
                     <option value="other">Other</option>
                   </select>
                 </div>
+                {formData.role === 'other' && (
+                  <div className="mt-4">
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'
+                      }`}>
+                      Custom Role *
+                    </label>
+                    <input
+                      type="text"
+                      name="customRole"
+                      value={formData.customRole || ''}
+                      onChange={handleChange}
+                      required
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark'
+                        ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-blue'
+                        : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                        }`}
+                      placeholder="Enter custom role"
+                    />
+                  </div>
+                )}
                 <div>
                   <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'
                     }`}>
@@ -3405,7 +3532,11 @@ const EditModal = ({ type, item, onClose, onSuccess }) => {
           await eventsAPI.update(item._id, formData);
           break;
         case 'member':
-          await membersAPI.update(item._id, formData);
+          const memberDataToUpdate = { ...formData };
+          if (memberDataToUpdate.role === 'other' && memberDataToUpdate.customRole) {
+            memberDataToUpdate.role = memberDataToUpdate.customRole;
+          }
+          await membersAPI.update(item._id, memberDataToUpdate);
           break;
         case 'testimonial':
           await testimonialsAPI.update(item._id, formData);
@@ -4155,8 +4286,12 @@ const EditModal = ({ type, item, onClose, onSuccess }) => {
                       }`}
                   >
                     <option value="faculty-incharge">Faculty Incharge</option>
+                    <option value="faculty-member">Faculty Member</option>
+                    <option value="hod">HOD</option>
+                    <option value="hos">HOS</option>
                     <option value="president">President</option>
                     <option value="vice-president">Vice President</option>
+                    <option value="coordinator">Coordinator</option>
                     <option value="event-coordinator">Event Coordinator</option>
                     <option value="technical-lead">Technical Lead</option>
                     <option value="developer">Developer</option>
@@ -4166,6 +4301,26 @@ const EditModal = ({ type, item, onClose, onSuccess }) => {
                     <option value="other">Other</option>
                   </select>
                 </div>
+                {formData.role === 'other' && (
+                  <div className="mt-4">
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'
+                      }`}>
+                      Custom Role *
+                    </label>
+                    <input
+                      type="text"
+                      name="customRole"
+                      value={formData.customRole || ''}
+                      onChange={handleChange}
+                      required
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark'
+                        ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-blue'
+                        : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                        }`}
+                      placeholder="Enter custom role"
+                    />
+                  </div>
+                )}
                 <div>
                   <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'
                     }`}>
