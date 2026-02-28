@@ -724,6 +724,45 @@ export default async function handler(req, res) {
       return res.json(submissions);
     }
 
+    // Export all submissions (admin only)
+    if (method === 'GET' && path === '/submissions/export') {
+      await requireAdmin(req);
+
+      const submissionsSnapshot = await db.ref('join').once('value');
+      const submissionsData = submissionsSnapshot.val() || {};
+
+      const submissions = Object.keys(submissionsData).map(key => ({
+        id: key,
+        ...submissionsData[key],
+      })).sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+
+      // CSV format
+      const csvContent = [
+        ['Name', 'Email', 'Registration Number', 'Phone', 'WhatsApp', 'Course', 'Department', 'Section', 'Year', 'Batch', 'Status', 'GitHub', 'LinkedIn', 'Portfolio', 'Submitted At'],
+        ...submissions.map(sub => [
+          `"${(sub.name || '').replace(/"/g, '""')}"`,
+          `"${(sub.email || '').replace(/"/g, '""')}"`,
+          `"${(sub.registrationNumber || '').replace(/"/g, '""')}"`,
+          `"${(sub.phone || '').replace(/"/g, '""')}"`,
+          `"${(sub.whatsapp || '').replace(/"/g, '""')}"`,
+          `"${(sub.course || '').replace(/"/g, '""')}"`,
+          `"${(sub.department || '').replace(/"/g, '""')}"`,
+          `"${(sub.section || '').replace(/"/g, '""')}"`,
+          `"${(sub.year || '').replace(/"/g, '""')}"`,
+          `"${(sub.batch || '').replace(/"/g, '""')}"`,
+          `"${(sub.status || '').replace(/"/g, '""')}"`,
+          `"${(sub.github || '').replace(/"/g, '""')}"`,
+          `"${(sub.linkedin || '').replace(/"/g, '""')}"`,
+          `"${(sub.portfolio || '').replace(/"/g, '""')}"`,
+          `"${new Date(sub.submittedAt).toLocaleString()}"`
+        ])
+      ].map(row => row.join(',')).join('\n');
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="join_requests.csv"`);
+      return res.send(csvContent);
+    }
+
     // Update submission status (admin only)
     if (method === 'PUT' && path.startsWith('/submissions/')) {
       await requireAdmin(req);
