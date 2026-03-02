@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, LogOut, User, Calendar, ChevronDown, Sun, Moon } from 'lucide-react';
+import { Menu, X, LogOut, User, Calendar, ChevronDown, Sun, Moon, LayoutDashboard } from 'lucide-react';
 import { gsap } from 'gsap';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -13,6 +13,8 @@ const Navbar = () => {
   const navigate = useNavigate();
   const { user, logout, loading } = useAuth();
   const { theme, toggleTheme } = useTheme();
+
+  const isAdmin = user?.role === 'admin' || user?.isAdmin === true || user?.email === 'admin@bodhscriptclub.com';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -136,7 +138,7 @@ const Navbar = () => {
               <div className="relative user-dropdown">
                 <button
                   onClick={() => setShowDropdown(!showDropdown)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${theme === 'dark'
+                  className={`flex items-center gap-2 px-[49px] py-2 rounded-lg transition ${theme === 'dark'
                     ? 'neon-border hover:bg-neon-blue/10'
                     : 'border border-gray-300 hover:bg-gray-100'
                     }`}
@@ -147,7 +149,7 @@ const Navbar = () => {
                 </button>
 
                 {showDropdown && (
-                  <div className={`absolute right-0 mt-2 w-56 rounded-xl shadow-xl overflow-hidden animate-fadeIn ${theme === 'dark'
+                  <div className={`absolute right-0 mt-2 w-72 rounded-xl shadow-xl overflow-hidden animate-fadeIn ${theme === 'dark'
                     ? 'glass-effect border border-gray-800'
                     : 'bg-white border border-gray-200'
                     }`}>
@@ -165,8 +167,22 @@ const Navbar = () => {
                         }`}
                     >
                       <Calendar size={18} className={theme === 'dark' ? 'text-neon-cyan' : 'text-blue-600'} />
-                      <span className={`text-sm font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>My Registrations</span>
+                      <span className={`text-sm font-body whitespace-nowrap ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>My Registrations</span>
                     </Link>
+
+                    {isAdmin && (
+                      <Link
+                        to="/admin"
+                        onClick={() => setShowDropdown(false)}
+                        className={`flex items-center gap-3 px-4 py-3 transition-colors ${theme === 'dark'
+                          ? 'hover:bg-neon-blue/10'
+                          : 'hover:bg-gray-100'
+                          }`}
+                      >
+                        <LayoutDashboard size={18} className={theme === 'dark' ? 'text-neon-cyan' : 'text-blue-600'} />
+                        <span className={`text-sm font-body whitespace-nowrap ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Dashboard</span>
+                      </Link>
+                    )}
 
                     <button
                       onClick={handleLogout}
@@ -228,8 +244,8 @@ const Navbar = () => {
                 to="/login"
                 onClick={() => setIsOpen(false)}
                 className={`w-full block py-3 px-4 text-center rounded-lg font-body font-semibold transition-all duration-300 mt-2 ${theme === 'dark'
-                    ? 'bg-gradient-to-r from-neon-blue to-neon-purple text-white'
-                    : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
+                  ? 'bg-gradient-to-r from-neon-blue to-neon-purple text-white'
+                  : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
                   }`}
               >
                 Login
@@ -251,6 +267,17 @@ const Navbar = () => {
                   <Calendar size={18} />
                   My Registrations
                 </Link>
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    className={`flex items-center gap-2 py-3 font-body ${theme === 'dark' ? 'text-neon-cyan' : 'text-blue-600'
+                      }`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <LayoutDashboard size={18} />
+                    Dashboard
+                  </Link>
+                )}
                 <button
                   onClick={handleLogout}
                   className="w-full flex items-center gap-2 text-left py-3 text-red-400 font-body"

@@ -16,8 +16,9 @@ const JoinUs = () => {
     department: '',
     section: '',
     year: '',
-    batch: '',
     github: '',
+    linkedin: '',
+    portfolio: '',
     photo: '',
   });
   const [photoPreview, setPhotoPreview] = useState(null);
@@ -26,6 +27,17 @@ const JoinUs = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const { theme } = useTheme();
+
+  const [courseType, setCourseType] = useState('');
+  const [deptType, setDeptType] = useState('');
+  const [yearType, setYearType] = useState('');
+
+  useEffect(() => {
+    // Sync the types downward when formData clears completely
+    if (!formData.course) setCourseType('');
+    if (!formData.department) setDeptType('');
+    if (!formData.year) setYearType('');
+  }, [formData.course, formData.department, formData.year]);
 
   useEffect(() => {
     gsap.fromTo('.form-container',
@@ -121,6 +133,8 @@ const JoinUs = () => {
         year: '',
         batch: '',
         github: '',
+        linkedin: '',
+        portfolio: '',
       });
       setSameAsPhone(false);
       setPhotoPreview(null);
@@ -425,18 +439,40 @@ const JoinUs = () => {
                     }`}>
                     Course <span className="text-red-400">*</span>
                   </label>
-                  <input
-                    type="text"
-                    name="course"
-                    value={formData.course}
-                    onChange={handleChange}
+                  <select
+                    value={courseType}
+                    onChange={(e) => {
+                      setCourseType(e.target.value);
+                      const val = e.target.value === 'Others' ? '' : e.target.value;
+                      handleChange({ target: { name: 'course', value: val } });
+                    }}
                     required
-                    className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 ${theme === 'dark'
-                      ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                    className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 cursor-pointer mb-2 ${theme === 'dark'
+                      ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-cyan focus:bg-gray-900/70'
+                      : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
                       } focus:outline-none`}
-                    placeholder="e.g., MCA"
-                  />
+                  >
+                    <option value="" className={theme === 'dark' ? 'bg-gray-900 text-gray-400' : 'bg-white text-gray-400'}>Select Course</option>
+                    <option value="BCA" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>BCA</option>
+                    <option value="MCA" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>MCA</option>
+                    <option value="MSC" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>MSC</option>
+                    <option value="BCA AI&ML" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>BCA AI&ML</option>
+                    <option value="Others" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>Others</option>
+                  </select>
+                  {courseType === 'Others' && (
+                    <input
+                      type="text"
+                      name="course"
+                      value={formData.course}
+                      onChange={handleChange}
+                      required
+                      className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 ${theme === 'dark'
+                        ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
+                        : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                        } focus:outline-none`}
+                      placeholder="Specify your course"
+                    />
+                  )}
                 </div>
 
                 <div>
@@ -444,18 +480,37 @@ const JoinUs = () => {
                     }`}>
                     Department <span className="text-red-400">*</span>
                   </label>
-                  <input
-                    type="text"
-                    name="department"
-                    value={formData.department}
-                    onChange={handleChange}
+                  <select
+                    value={deptType}
+                    onChange={(e) => {
+                      setDeptType(e.target.value);
+                      const val = e.target.value === 'Others' ? '' : e.target.value;
+                      handleChange({ target: { name: 'department', value: val } });
+                    }}
                     required
-                    className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 ${theme === 'dark'
-                      ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                    className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 cursor-pointer mb-2 ${theme === 'dark'
+                      ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-cyan focus:bg-gray-900/70'
+                      : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
                       } focus:outline-none`}
-                    placeholder="e.g., Computer Science"
-                  />
+                  >
+                    <option value="" className={theme === 'dark' ? 'bg-gray-900 text-gray-400' : 'bg-white text-gray-400'}>Select Department</option>
+                    <option value="School of computer application" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>School of computer application</option>
+                    <option value="Others" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>Others</option>
+                  </select>
+                  {deptType === 'Others' && (
+                    <input
+                      type="text"
+                      name="department"
+                      value={formData.department}
+                      onChange={handleChange}
+                      required
+                      className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 ${theme === 'dark'
+                        ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
+                        : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                        } focus:outline-none`}
+                      placeholder="Specify your department"
+                    />
+                  )}
                 </div>
 
                 <div>
@@ -483,21 +538,39 @@ const JoinUs = () => {
                     Year <span className="text-red-400">*</span>
                   </label>
                   <select
-                    name="year"
-                    value={formData.year}
-                    onChange={handleChange}
+                    value={yearType}
+                    onChange={(e) => {
+                      setYearType(e.target.value);
+                      const val = e.target.value === 'Others' ? '' : e.target.value;
+                      handleChange({ target: { name: 'year', value: val } });
+                    }}
                     required
-                    className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 cursor-pointer ${theme === 'dark'
+                    className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 cursor-pointer mb-2 ${theme === 'dark'
                       ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-cyan focus:bg-gray-900/70'
                       : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
                       } focus:outline-none`}
                   >
-                    <option value="" className={theme === 'dark' ? 'bg-gray-900 text-gray-400' : 'bg-white text-gray-400'}>Select</option>
-                    <option value="1st" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>1st Year</option>
-                    <option value="2nd" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>2nd Year</option>
-                    <option value="3rd" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>3rd Year</option>
-                    <option value="4th" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>4th Year</option>
+                    <option value="" className={theme === 'dark' ? 'bg-gray-900 text-gray-400' : 'bg-white text-gray-400'}>Select Year</option>
+                    <option value="1st Year" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>1st Year</option>
+                    <option value="2nd Year" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>2nd Year</option>
+                    <option value="3rd Year" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>3rd Year</option>
+                    <option value="4th Year" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>4th Year</option>
+                    <option value="Others" className={theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}>Others</option>
                   </select>
+                  {yearType === 'Others' && (
+                    <input
+                      type="text"
+                      name="year"
+                      value={formData.year}
+                      onChange={handleChange}
+                      required
+                      className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 ${theme === 'dark'
+                        ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
+                        : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                        } focus:outline-none`}
+                      placeholder="Specify your year"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -524,23 +597,63 @@ const JoinUs = () => {
                 </select>
               </div>
 
-              {/* GitHub Link */}
-              <div>
-                <label className={`block text-sm font-body font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                  }`}>
-                  GitHub Profile (Optional)
-                </label>
-                <input
-                  type="url"
-                  name="github"
-                  value={formData.github}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 ${theme === 'dark'
-                    ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
-                    : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
-                    } focus:outline-none`}
-                  placeholder="https://github.com/username"
-                />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* GitHub Link */}
+                <div>
+                  <label className={`block text-sm font-body font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+                    }`}>
+                    GitHub Profile (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    name="github"
+                    value={formData.github}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 ${theme === 'dark'
+                      ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
+                      : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                      } focus:outline-none`}
+                    placeholder="https://github.com/..."
+                  />
+                </div>
+
+                {/* LinkedIn Link */}
+                <div>
+                  <label className={`block text-sm font-body font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+                    }`}>
+                    LinkedIn Profile (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    name="linkedin"
+                    value={formData.linkedin}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 ${theme === 'dark'
+                      ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
+                      : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                      } focus:outline-none`}
+                    placeholder="https://linkedin.com/in/..."
+                  />
+                </div>
+
+                {/* Portfolio Link */}
+                <div>
+                  <label className={`block text-sm font-body font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+                    }`}>
+                    Portfolio / Website (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    name="portfolio"
+                    value={formData.portfolio}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-3 border rounded-xl font-body transition-all duration-300 ${theme === 'dark'
+                      ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
+                      : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                      } focus:outline-none`}
+                    placeholder="https://yourportfolio.com"
+                  />
+                </div>
               </div>
 
               {/* Submit Button */}

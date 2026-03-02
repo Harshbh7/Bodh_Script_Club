@@ -85,7 +85,7 @@ function App() {
 
         {/* Main App Content */}
         {isInitialized && (
-          <div className="w-full overflow-x-hidden page-content">
+          <div className="w-full page-content">
             <div className="page-header">
               <Navbar />
             </div>

@@ -169,9 +169,10 @@ const Admin = () => {
         name: promoteSubmission.name,
         role: role,
         image: promoteSubmission.photo, // Use submitted photo
-        github: promoteSubmission.github,
+        github: promoteSubmission.github || '',
         bio: bio || `Member of Bodh Script Club - ${role}`,
-        linkedin: '',
+        linkedin: promoteSubmission.linkedin || '',
+        portfolio: promoteSubmission.portfolio || '',
         twitter: '',
         order: 99 // Default order, can be changed later
       };
@@ -462,7 +463,7 @@ const Admin = () => {
   const tabs = [
     { id: 'submissions', label: 'Join Requests', icon: FileText, count: safeSubmissions.length },
     { id: 'events', label: 'Events', icon: Calendar, count: safeEvents.length },
-    { id: 'testimonials', label: 'Testimonials', icon: MessageSquare, count: safeTestimonials.length },
+    { id: 'testimonials', label: 'Feedback', icon: MessageSquare, count: safeTestimonials.length },
     { id: 'members', label: 'Members', icon: Users, count: safeMembers.length },
     { id: 'students', label: 'Students', icon: Users, count: approvedStudents.length },
   ];
@@ -523,7 +524,7 @@ const Admin = () => {
                   }`}>{safeTestimonials.length}</span>
               </div>
               <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Testimonials</p>
+                }`}>Feedback</p>
             </div>
 
             <div className={`rounded-2xl p-6 border transition-all duration-300 ${theme === 'dark'
@@ -710,34 +711,36 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
   return (
     <div>
       {/* Header with Export Button */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <p className={`font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
           }`}>
           Total Join Requests: <span className={`font-semibold ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-700'
             }`}>{submissions.length}</span>
         </p>
-        <div className="flex gap-4">
+        <div className="flex gap-2 flex-wrap">
           <button
             type="button"
             onClick={onCreate}
-            className={`flex items-center gap-2 px-4 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
+            className={`flex items-center gap-2 px-3 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
               ? 'bg-gradient-to-r from-cyan-500 to-blue-500 hover:shadow-neon'
               : 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:shadow-lg'
               }`}
+            title="Add New Request"
           >
             <UserPlus size={18} />
-            Add New Request
+            <span className="hidden sm:inline">Add New Request</span>
           </button>
           <button
             type="button"
             onClick={onExport}
-            className={`flex items-center gap-2 px-4 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
+            className={`flex items-center gap-2 px-3 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
               ? 'bg-gradient-to-r from-neon-blue to-neon-purple hover:shadow-neon'
               : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
               }`}
+            title="Export to Excel"
           >
             <Download size={20} />
-            Export to Excel
+            <span className="hidden sm:inline">Export to Excel</span>
           </button>
         </div>
       </div>
@@ -982,6 +985,44 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                               )}
                             </div>
 
+                            <div>
+                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
+                                }`}>LinkedIn Profile</p>
+                              {submission.linkedin ? (
+                                <a
+                                  href={submission.linkedin}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`text-sm font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
+                                    }`}
+                                >
+                                  {submission.linkedin}
+                                </a>
+                              ) : (
+                                <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
+                                  }`}>N/A</p>
+                              )}
+                            </div>
+
+                            <div>
+                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
+                                }`}>Portfolio / Website</p>
+                              {submission.portfolio ? (
+                                <a
+                                  href={submission.portfolio}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`text-sm font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
+                                    }`}
+                                >
+                                  {submission.portfolio}
+                                </a>
+                              ) : (
+                                <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
+                                  }`}>N/A</p>
+                              )}
+                            </div>
+
                             {/* Photo */}
                             <div>
                               <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'}`}>
@@ -1109,6 +1150,38 @@ const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, 
                             }`}
                         >
                           {submission.github}
+                        </a>
+                      </div>
+                    )}
+
+                    {submission.linkedin && (
+                      <div className="text-sm">
+                        <span className={`font-body block mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
+                          }`}>LinkedIn:</span>
+                        <a
+                          href={submission.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
+                            }`}
+                        >
+                          {submission.linkedin}
+                        </a>
+                      </div>
+                    )}
+
+                    {submission.portfolio && (
+                      <div className="text-sm">
+                        <span className={`font-body block mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
+                          }`}>Portfolio:</span>
+                        <a
+                          href={submission.portfolio}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
+                            }`}
+                        >
+                          {submission.portfolio}
                         </a>
                       </div>
                     )}
@@ -1662,7 +1735,7 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                 <p className={`font-body mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
                   }`}>{selectedEvent.title}</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
                 <div className="flex bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
                   <button
                     onClick={() => handleExportRegistrations(selectedEvent._id, 'csv')}
@@ -1670,9 +1743,10 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                       ? 'hover:bg-gray-700 text-gray-300 hover:text-white'
                       : 'hover:bg-white hover:shadow-sm text-gray-600 hover:text-gray-900'
                       }`}
+                    title="Export CSV"
                   >
-                    <Download size={20} />
-                    CSV
+                    <FileText size={20} />
+                    <span className="hidden sm:inline">CSV</span>
                   </button>
                   <button
                     onClick={() => handleExportRegistrations(selectedEvent._id, 'excel')}
@@ -1680,9 +1754,10 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                       ? 'bg-neon-cyan/20 text-neon-cyan shadow border border-neon-cyan/30'
                       : 'bg-white text-cyan-700 shadow-sm border border-cyan-100'
                       }`}
+                    title="Export Excel"
                   >
-                    <Download size={20} />
-                    Excel
+                    <FileSpreadsheet size={20} />
+                    <span className="hidden sm:inline">Excel</span>
                   </button>
                 </div>
 
@@ -1703,8 +1778,8 @@ const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
                     }`}
                   title="Upload Excel generated from Google Forms"
                 >
-                  <FileSpreadsheet size={16} />
-                  Upload
+                  <Upload size={16} />
+                  <span className="hidden sm:inline">Upload</span>
                 </button>
 
                 <button
@@ -2054,7 +2129,7 @@ const TestimonialsContent = ({ testimonials, onUpdateStatus, onDelete }) => {
       <div className="flex items-center justify-between mb-6">
         <p className={`font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
           }`}>
-          Total Testimonials: <span className={`font-semibold ${theme === 'dark' ? 'text-neon-pink' : 'text-pink-700'
+          Total Feedback: <span className={`font-semibold ${theme === 'dark' ? 'text-neon-pink' : 'text-pink-700'
             }`}>{testimonials.length}</span>
         </p>
         <a
@@ -2254,7 +2329,7 @@ const TestimonialsContent = ({ testimonials, onUpdateStatus, onDelete }) => {
               <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-neon-pink' : 'text-pink-600'
                 }`}>{statusCounts.all}</div>
               <div className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Total Testimonials</div>
+                }`}>Total Feedback</div>
             </div>
             <div className="text-center">
               <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'
@@ -2497,18 +2572,20 @@ const StudentsContent = ({ students }) => {
           onClick={() => {
             // Export to Excel functionality
             const csvContent = [
-              ['Photo', 'Name', 'Registration No', 'Email', 'Phone', 'Course', 'Department', 'Section', 'Year', 'GitHub'],
+              ['Photo', 'Name', 'Registration No', 'Email', 'Phone', 'Course', 'Department', 'Section', 'Year', 'GitHub', 'LinkedIn', 'Portfolio'],
               ...students.map(s => [
-                s.photo || 'No Photo',
-                s.name,
-                s.registrationNumber,
-                s.email,
-                s.phone,
-                s.course,
-                s.department,
-                s.section,
-                s.year || 'N/A',
-                s.github || 'N/A'
+                `"${(s.photo || 'No Photo').replace(/"/g, '""')}"`,
+                `"${(s.name || '').replace(/"/g, '""')}"`,
+                `"${(s.registrationNumber || '').replace(/"/g, '""')}"`,
+                `"${(s.email || '').replace(/"/g, '""')}"`,
+                `"${(s.phone || '').replace(/"/g, '""')}"`,
+                `"${(s.course || '').replace(/"/g, '""')}"`,
+                `"${(s.department || '').replace(/"/g, '""')}"`,
+                `"${(s.section || '').replace(/"/g, '""')}"`,
+                `"${(s.year || 'N/A').replace(/"/g, '""')}"`,
+                `"${(s.github || 'N/A').replace(/"/g, '""')}"`,
+                `"${(s.linkedin || 'N/A').replace(/"/g, '""')}"`,
+                `"${(s.portfolio || 'N/A').replace(/"/g, '""')}"`
               ])
             ].map(row => row.join(',')).join('\n');
 
