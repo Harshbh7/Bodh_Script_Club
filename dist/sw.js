@@ -85,7 +85,7 @@ define(['./workbox-ca84f546'], (function (workbox) { 'use strict';
     "revision": "cba1bd5a5c8c74b4129026d76a48f436"
   }, {
     "url": "index.html",
-    "revision": "f7ee20226693ba4b25de2de0123b8922"
+    "revision": "661f9591b7cc8fce63292c1389a5eb4d"
   }, {
     "url": "JoinNow.png",
     "revision": "4ac5d7c1620054e95682f55173dd992f"
@@ -96,13 +96,13 @@ define(['./workbox-ca84f546'], (function (workbox) { 'use strict';
     "url": "assets/vendor.PkdSrrgd.js",
     "revision": null
   }, {
-    "url": "assets/ui.Cm-s-tBZ.js",
+    "url": "assets/ui.HVfYp6oq.js",
     "revision": null
   }, {
-    "url": "assets/index.IXs8dCao.css",
+    "url": "assets/index.LM5HmdBk.css",
     "revision": null
   }, {
-    "url": "assets/index.CwDfzGsc.js",
+    "url": "assets/index.Bbig6PAS.js",
     "revision": null
   }, {
     "url": "assets/imageUpload.DKGmK-D5.js",
