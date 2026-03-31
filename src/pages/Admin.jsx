@@ -10,14 +10,26 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import AdminNavbar from '../components/AdminNavbar';
+import AdminSidebar from '../components/admin/AdminSidebar';
+import DashboardView from '../components/admin/DashboardView';
+import EventsTable from '../components/admin/EventsTable';
+import SubmissionsTable from '../components/admin/SubmissionsTable';
+import MembersTable from '../components/admin/MembersTable';
+import TestimonialsTable from '../components/admin/TestimonialsTable';
+import GalleryManager from '../components/admin/GalleryManager';
+import AdminSettings from '../components/admin/AdminSettings';
+import RegistrationsModal from '../components/admin/RegistrationsModal';
+import NotificationModal from '../components/admin/NotificationModal';
+import { generateCertificate } from '../utils/certificateGenerator';
 import { submissionsAPI, eventsAPI, testimonialsAPI, membersAPI } from '../utils/api';
 import Swal from 'sweetalert2';
+import { QRCodeSVG } from 'qrcode.react';
 
 const Admin = () => {
   const { user, loading: authLoading } = useAuth();
   const { theme } = useTheme();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('submissions');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(false);
 
   // Data states
@@ -46,6 +58,17 @@ const Admin = () => {
   const [modalType, setModalType] = useState(''); // 'event', 'member', 'testimonial', etc.
   const [showPromoteModal, setShowPromoteModal] = useState(false);
   const [promoteSubmission, setPromoteSubmission] = useState(null);
+  const [showNotifyModal, setShowNotifyModal] = useState(false);
+  const [notifyEvent, setNotifyEvent] = useState(null);
+
+  // Registration states
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [showRegistrationsModal, setShowRegistrationsModal] = useState(false);
+  const [registrations, setRegistrations] = useState([]);
+  const [loadingRegistrations, setLoadingRegistrations] = useState(false);
+  const [editingRegistration, setEditingRegistration] = useState(null);
+  const fileInputRef = useRef(null);
+
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -468,193 +491,262 @@ const Admin = () => {
     { id: 'students', label: 'Students', icon: Users, count: approvedStudents.length },
   ];
 
+  const handleNotify = (event) => {
+    setNotifyEvent(event);
+    setShowNotifyModal(true);
+  };
+
+  const handleViewRegistrations = async (event) => {
+    setSelectedEvent(event);
+    setShowRegistrationsModal(true);
+    setLoadingRegistrations(true);
+
+    try {
+      const { data } = await eventsAPI.getRegistrations(event._id);
+      const regs = Array.isArray(data) ? data : (data.registrations || []);
+      const mappedRegs = regs.map(r => ({ ...r, _id: r.id || r._id }));
+      setRegistrations(mappedRegs);
+
+      // Self-healing
+      if (mappedRegs.length !== event.registrationCount) {
+        setEvents(prevEvents => prevEvents.map(ev => 
+          ev._id === event._id ? { ...ev, registrationCount: mappedRegs.length } : ev
+        ));
+        eventsAPI.update(event._id, { registrationCount: mappedRegs.length })
+          .catch(err => console.error('Failed to sync registration count:', err));
+      }
+    } catch (error) {
+      console.error('Error fetching registrations:', error);
+      Swal.fire('Error', 'Failed to fetch registrations', 'error');
+    } finally {
+      setLoadingRegistrations(false);
+    }
+  };
+
+  const handleEditRegistration = (reg) => {
+    setEditingRegistration(reg);
+  };
+
+  const handleDeleteRegistration = async (eventId, registrationId, name) => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: `Delete registration for ${name}?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete!'
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await eventsAPI.deleteRegistration(eventId, registrationId);
+        setRegistrations(registrations.filter(r => (r._id !== registrationId && r.id !== registrationId)));
+        setEvents(events.map(ev => 
+          ev._id === eventId 
+            ? { ...ev, registrationCount: Math.max(0, (ev.registrationCount || 0) - 1) } 
+            : ev
+        ));
+        Swal.fire('Deleted!', 'Registration removed.', 'success');
+      } catch (error) {
+        console.error('Error deleting registration:', error);
+        Swal.fire('Error', 'Failed to delete registration', 'error');
+      }
+    }
+  };
+
+  const handleSaveRegistration = async (e) => {
+    e.preventDefault();
+    try {
+      const { _id, id, registeredAt, ...updateData } = editingRegistration;
+      const response = await eventsAPI.updateRegistration(selectedEvent._id, _id || id, updateData);
+      setRegistrations(registrations.map(r =>
+        (r._id === (_id || id) || r.id === (_id || id)) ? { ...r, ...response.data } : r
+      ));
+      setEditingRegistration(null);
+      Swal.fire('Updated!', 'Registration updated successfully!', 'success');
+    } catch (error) {
+      console.error('Error updating registration:', error);
+      Swal.fire('Error', 'Failed to update registration', 'error');
+    }
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "", raw: false });
+
+        if (json.length === 0) {
+          Swal.fire('Empty File', 'Excel file is empty.', 'warning');
+          return;
+        }
+
+        const confirm = await Swal.fire({
+          title: 'Import Data?',
+          text: `Found ${json.length} rows. Import them?`,
+          icon: 'question',
+          showCancelButton: true
+        });
+
+        if (confirm.isConfirmed) {
+          setLoadingRegistrations(true);
+          const response = await eventsAPI.bulkRegister(selectedEvent._id, json);
+          
+          if (response?.data?.success) {
+            const refreshData = await eventsAPI.getRegistrations(selectedEvent._id);
+            const regs = Array.isArray(refreshData.data) ? refreshData.data : (refreshData.data.registrations || []);
+            const finalRegs = regs.map(r => ({ ...r, _id: r.id || r._id }));
+            setRegistrations(finalRegs);
+            setEvents(prevEvents => prevEvents.map(ev => 
+              ev._id === selectedEvent._id ? { ...ev, registrationCount: finalRegs.length } : ev
+            ));
+            Swal.fire('Imported!', `Successfully imported ${response.data.stats.success} records.`, 'success');
+          }
+        }
+      } catch (error) {
+        console.error('Error processing excel:', error);
+        Swal.fire('Error', 'Failed to process file.', 'error');
+      } finally {
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        setLoadingRegistrations(false);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  const handleExportRegistrations = async (eventId, format = 'csv') => {
+    try {
+      const response = await eventsAPI.exportRegistrations(eventId, format);
+      const mimeType = format === 'excel' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv;charset=utf-8;';
+      const extension = format === 'excel' ? 'xlsx' : 'csv';
+      const blob = new Blob([response.data], { type: mimeType });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${selectedEvent?.title.replace(/[^a-z0-9]/gi, '-')}-registrations.${extension}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error exporting registrations:', error);
+      Swal.fire('Error', 'Export failed.', 'error');
+    }
+  };
+
   return (
-    <div className={`min-h-screen ${theme === 'dark' ? 'bg-dark' : 'bg-gray-50'}`}>
-      <AdminNavbar />
+    <div className={`min-h-screen flex ${theme === 'dark' ? 'bg-dark text-white' : 'bg-gray-50 text-gray-900'}`}>
+      <div className="fixed left-0 top-0 h-screen w-64 z-30">
+        <AdminSidebar 
+          activeTab={activeTab} 
+          onTabChange={setActiveTab} 
+          onLogout={() => {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+          }} 
+        />
+      </div>
 
-      <div className="pt-24 pb-12 px-4">
-        <div className="max-w-full mx-auto px-4">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className={`text-5xl md:text-7xl font-heading font-bold mb-2 ${theme === 'dark' ? 'gradient-text' : 'text-gray-900'
-              }`}>
-              Dashboard
-            </h1>
-            <p className={`text-xl font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-              }`}>
-              Manage all club content and submissions
-            </p>
-          </div>
+      <div className="flex-1 flex flex-col min-h-screen overflow-hidden ml-64">
+        <AdminNavbar />
 
-          {/* Quick Stats Overview */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
-            <div className={`rounded-2xl p-6 border transition-all duration-300 ${theme === 'dark'
-              ? 'glass-effect border-gray-800 hover:border-neon-blue'
-              : 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-blue-300'
-              }`}>
-              <div className="flex items-center justify-between mb-2">
-                <FileText className={theme === 'dark' ? 'text-neon-blue' : 'text-blue-600'} size={32} />
-                <span className={`text-3xl font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                  }`}>{safeSubmissions.length}</span>
-              </div>
-              <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Join Requests</p>
-            </div>
+        <main className="flex-1 overflow-y-auto pt-24 pb-12 px-6 lg:px-10">
+          <div className="max-w-7xl mx-auto">
+            {/* View Switching Logic */}
+            {activeTab === 'dashboard' && (
+              <DashboardView 
+                events={events} 
+                submissions={submissions} 
+                members={members} 
+                testimonials={testimonials} 
+                theme={theme} 
+              />
+            )}
 
-            <div className={`rounded-2xl p-6 border transition-all duration-300 ${theme === 'dark'
-              ? 'glass-effect border-gray-800 hover:border-neon-purple'
-              : 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-purple-300'
-              }`}>
-              <div className="flex items-center justify-between mb-2">
-                <Calendar className={theme === 'dark' ? 'text-neon-purple' : 'text-purple-600'} size={32} />
-                <span className={`text-3xl font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                  }`}>{safeEvents.length}</span>
-              </div>
-              <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Total Events</p>
-            </div>
+            {activeTab === 'events' && (
+              <EventsTable 
+                events={events} 
+                theme={theme} 
+                onCreate={handleCreate} 
+                onEdit={handleEdit} 
+                onDelete={handleDelete} 
+                onViewRegistrations={handleViewRegistrations}
+                onNotify={handleNotify}
+                onGenerateCertificates={(event) => {
+                  setSelectedItem(event);
+                  handleViewRegistrations(event); // Open modal to select students
+                }}
+              />
+            )}
 
-            <div className={`rounded-2xl p-6 border transition-all duration-300 ${theme === 'dark'
-              ? 'glass-effect border-gray-800 hover:border-neon-pink'
-              : 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-pink-300'
-              }`}>
-              <div className="flex items-center justify-between mb-2">
-                <MessageSquare className={theme === 'dark' ? 'text-neon-pink' : 'text-pink-600'} size={32} />
-                <span className={`text-3xl font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                  }`}>{safeTestimonials.length}</span>
-              </div>
-              <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Feedback</p>
-            </div>
+            {activeTab === 'submissions' && (
+              <SubmissionsTable 
+                submissions={submissions} 
+                theme={theme} 
+                onUpdateStatus={handleUpdateSubmissionStatus} 
+                onDelete={handleDelete} 
+                onPromote={handlePromoteClick} 
+                onExport={handleExportSubmissions} 
+              />
+            )}
 
-            <div className={`rounded-2xl p-6 border transition-all duration-300 ${theme === 'dark'
-              ? 'glass-effect border-gray-800 hover:border-neon-cyan'
-              : 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-cyan-300'
-              }`}>
-              <div className="flex items-center justify-between mb-2">
-                <Users className={theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'} size={32} />
-                <span className={`text-3xl font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                  }`}>{safeMembers.length}</span>
-              </div>
-              <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Team Members</p>
-            </div>
-          </div>
+            {activeTab === 'members' && (
+              <MembersTable 
+                members={members} 
+                theme={theme} 
+                onCreate={handleCreate} 
+                onEdit={handleEdit} 
+                onDelete={handleDelete} 
+              />
+            )}
 
-          {/* Tabs */}
-          <div className="flex flex-wrap gap-4 mb-8">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
+            {activeTab === 'testimonials' && (
+              <TestimonialsTable 
+                testimonials={testimonials} 
+                theme={theme} 
+                onUpdateStatus={handleUpdateTestimonialStatus} 
+                onDelete={handleDeleteTestimonial} 
+              />
+            )}
 
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleTabChange(tab.id, e);
-                  }}
-                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-body font-medium transition-all duration-300 cursor-pointer select-none border-0 outline-none ${isActive
-                    ? theme === 'dark'
-                      ? 'bg-gradient-to-r from-neon-blue to-neon-purple text-white'
-                      : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-md'
-                    : theme === 'dark'
-                      ? 'glass-effect text-gray-300 hover:text-white hover:bg-white/5'
-                      : 'bg-white text-gray-700 hover:text-gray-900 hover:bg-gray-100 border border-gray-200 shadow-sm'
-                    }`}
-                >
-                  <Icon size={20} />
-                  <span>{tab.label}</span>
-                  {tab.count > 0 && (
-                    <span className={`px-2 py-1 rounded-full text-xs ${theme === 'dark' ? 'bg-white/10' : 'bg-gray-100'
-                      }`}>
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+            {activeTab === 'gallery' && (
+              <GalleryManager 
+                events={events} 
+                theme={theme} 
+                onDeleteImage={(eventId, imgId) => {
+                  // Reuse existing delete logic or implement direct gallery delete
+                  console.log('Delete gallery image:', eventId, imgId);
+                }} 
+              />
+            )}
 
-          {/* Content */}
-          <div className={`rounded-2xl p-6 min-h-[200px] border ${theme === 'dark'
-            ? 'glass-effect border-gray-800'
-            : 'bg-white border-gray-200 shadow-md'
-            }`}>
-            {/* Tab Header with Refresh Button */}
-            <div className="flex items-center justify-between mb-6">
-              <h2 className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                }`}>
-                {tabs.find(tab => tab.id === activeTab)?.label || 'Dashboard'}
-              </h2>
-              <button
-                type="button"
-                onClick={handleRefresh}
-                disabled={refreshing}
-                className={`flex items-center gap-2 px-4 py-2 border font-body rounded-xl transition-all disabled:opacity-50 ${theme === 'dark'
-                  ? 'bg-neon-cyan/10 text-neon-cyan border-neon-cyan/30 hover:bg-neon-cyan/20'
-                  : 'bg-cyan-50 text-cyan-700 border-cyan-300 hover:bg-cyan-100'
-                  }`}
-              >
-                <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
-                {refreshing ? 'Refreshing...' : 'Refresh'}
-              </button>
-            </div>
-
-            {loading ? (
-              <div className="text-center py-12">
-                <div className={`w-12 h-12 border-4 border-t-transparent rounded-full animate-spin mx-auto mb-4 ${theme === 'dark' ? 'border-neon-blue' : 'border-blue-600'
-                  }`}></div>
-                <div className={`text-xl font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                  }`}>Loading...</div>
-              </div>
-            ) : (
-              <>
-                {activeTab === 'submissions' && (
-                  <SubmissionsContent
-                    submissions={safeSubmissions}
-                    onCreate={() => handleCreate('submission')}
-                    onUpdateStatus={handleUpdateSubmissionStatus}
-                    onPromote={handlePromoteClick}
-                    onExport={handleExportSubmissions}
-                    onDelete={(id, name) => handleDelete(id, 'submission', name)}
-                  />
-                )}
-                {activeTab === 'events' && (
-                  <EventsContent
-                    events={safeEvents}
-                    onCreate={() => handleCreate('event')}
-                    onEdit={(item) => handleEdit(item, 'event')}
-                    onDelete={(id, name) => handleDelete(id, 'event', name)}
-                  />
-                )}
-                {activeTab === 'testimonials' && (
-                  <TestimonialsContent
-                    testimonials={safeTestimonials}
-                    onUpdateStatus={handleUpdateTestimonialStatus}
-                    onDelete={handleDeleteTestimonial}
-                  />
-                )}
-                {activeTab === 'members' && (
-                  <MembersContent
-                    members={safeMembers}
-                    onCreate={() => handleCreate('member')}
-                    onEdit={(item) => handleEdit(item, 'member')}
-                    onDelete={(id, name) => handleDelete(id, 'member', name)}
-                  />
-                )}
-                {activeTab === 'students' && (
-                  <StudentsContent
-                    students={approvedStudents}
-                  />
-                )}
-              </>
+            {activeTab === 'settings' && (
+              <AdminSettings theme={theme} />
             )}
           </div>
-        </div>
+        </main>
       </div>
+
+      {/* Modals & Overlays */}
+      <NotificationModal 
+        isOpen={showNotifyModal} 
+        onClose={() => setShowNotifyModal(false)} 
+        event={notifyEvent} 
+        theme={theme} 
+      />
+
+      <RegistrationsModal 
+        isOpen={showRegistrationsModal} 
+        onClose={() => setShowRegistrationsModal(false)}
+        event={selectedEvent}
+        registrations={registrations}
+        theme={theme}
+        onRefresh={() => handleViewRegistrations(selectedEvent)}
+      />
 
       {/* Create/Edit Modals */}
       {showCreateModal && (
@@ -683,2049 +775,6 @@ const Admin = () => {
   );
 }
 
-// Content Components for each tab
-const SubmissionsContent = ({ submissions, onCreate, onUpdateStatus, onPromote, onExport, onDelete }) => {
-  const { theme } = useTheme();
-  const [filter, setFilter] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [expandedRow, setExpandedRow] = useState(null);
-
-  // Filter submissions by status
-  const filteredSubmissions = submissions.filter(submission => {
-    const matchesFilter = filter === 'all' || submission.status === filter;
-    const matchesSearch = !searchQuery ||
-      submission.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      submission.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      submission.registrationNumber?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      submission.phone?.includes(searchQuery);
-    return matchesFilter && matchesSearch;
-  });
-
-  const statusCounts = {
-    all: submissions.length,
-    pending: submissions.filter(s => s.status === 'pending').length,
-    approved: submissions.filter(s => s.status === 'approved').length,
-    rejected: submissions.filter(s => s.status === 'rejected').length,
-  };
-
-  return (
-    <div>
-      {/* Header with Export Button */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <p className={`font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-          }`}>
-          Total Join Requests: <span className={`font-semibold ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-700'
-            }`}>{submissions.length}</span>
-        </p>
-        <div className="flex gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={onCreate}
-            className={`flex items-center gap-2 px-3 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
-              ? 'bg-gradient-to-r from-cyan-500 to-blue-500 hover:shadow-neon'
-              : 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:shadow-lg'
-              }`}
-            title="Add New Request"
-          >
-            <UserPlus size={18} />
-            <span className="hidden sm:inline">Add New Request</span>
-          </button>
-          <button
-            type="button"
-            onClick={onExport}
-            className={`flex items-center gap-2 px-3 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
-              ? 'bg-gradient-to-r from-neon-blue to-neon-purple hover:shadow-neon'
-              : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
-              }`}
-            title="Export to Excel"
-          >
-            <Download size={20} />
-            <span className="hidden sm:inline">Export to Excel</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Status Filters */}
-      <div className="flex flex-wrap gap-3 mb-6">
-        {['all', 'pending', 'approved', 'rejected'].map((status) => (
-          <button
-            key={status}
-            type="button"
-            onClick={() => setFilter(status)}
-            className={`px-4 py-2 rounded-lg font-body text-sm transition-all border ${filter === status
-              ? theme === 'dark'
-                ? 'bg-neon-cyan/20 text-neon-cyan border-neon-cyan'
-                : 'bg-cyan-100 text-cyan-800 border-cyan-400'
-              : theme === 'dark'
-                ? 'bg-dark-lighter text-gray-400 hover:text-white border-transparent'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border-gray-300'
-              }`}
-          >
-            {status.charAt(0).toUpperCase() + status.slice(1)} ({statusCounts[status]})
-          </button>
-        ))}
-      </div>
-
-      {/* Search Bar */}
-      <div className="mb-6">
-        <input
-          type="text"
-          placeholder="Search by name, email, registration number, or phone..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className={`w-full px-4 py-3 border rounded-xl font-body transition-all focus:outline-none ${theme === 'dark'
-            ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:bg-gray-900/70'
-            : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200'
-            }`}
-        />
-      </div>
-
-      {filteredSubmissions.length > 0 ? (
-        <>
-          {/* Desktop Table View - Hidden on mobile */}
-          <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className={`border-b ${theme === 'dark' ? 'border-gray-700' : 'border-gray-300'
-                  }`}>
-                  <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                    }`}>Name</th>
-                  <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                    }`}>Email</th>
-                  <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                    }`}>Reg. Number</th>
-                  <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                    }`}>Course</th>
-                  <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                    }`}>Status</th>
-                  <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                    }`}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredSubmissions.map((submission) => (
-                  <React.Fragment key={submission.id}>
-                    <tr
-                      className={`border-b cursor-pointer transition-colors ${theme === 'dark'
-                        ? 'border-gray-800 hover:bg-white/5'
-                        : 'border-gray-200 hover:bg-gray-50'
-                        }`}
-                      onClick={() => setExpandedRow(expandedRow === submission.id ? null : submission.id)}
-                    >
-                      <td className={`py-3 px-4 font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                        }`}>{submission.name}</td>
-                      <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                        }`}>{submission.email}</td>
-                      <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                        }`}>{submission.registrationNumber}</td>
-                      <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                        }`}>{submission.course}</td>
-                      <td className="py-3 px-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-body font-semibold ${submission.status === 'approved'
-                          ? theme === 'dark'
-                            ? 'bg-green-500/20 text-green-400'
-                            : 'bg-green-100 text-green-700 border border-green-300'
-                          : submission.status === 'rejected'
-                            ? theme === 'dark'
-                              ? 'bg-red-500/20 text-red-400'
-                              : 'bg-red-100 text-red-700 border border-red-300'
-                            : theme === 'dark'
-                              ? 'bg-yellow-500/20 text-yellow-400'
-                              : 'bg-yellow-100 text-yellow-700 border border-yellow-300'
-                          }`}>
-                          {submission.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center gap-2">
-                          {submission.status !== 'approved' && (
-                            <button
-                              type="button"
-                              onClick={() => onUpdateStatus(submission.id, 'approved')}
-                              className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                                ? 'hover:bg-green-500/20'
-                                : 'hover:bg-green-100'
-                                }`}
-                              title="Approve"
-                            >
-                              <CheckCircle size={20} className={
-                                theme === 'dark' ? 'text-green-400' : 'text-green-600'
-                              } />
-                            </button>
-                          )}
-                          {submission.status === 'pending' && (
-                            <button
-                              type="button"
-                              onClick={() => onPromote(submission)}
-                              className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                                ? 'hover:bg-purple-500/20'
-                                : 'hover:bg-purple-100'
-                                }`}
-                              title="Promote to Member"
-                            >
-                              <UserPlus size={18} className={
-                                theme === 'dark' ? 'text-purple-400' : 'text-purple-600'
-                              } />
-                            </button>
-                          )}
-                          {submission.status !== 'rejected' && (
-                            <button
-                              type="button"
-                              onClick={() => onUpdateStatus(submission.id, 'rejected')}
-                              className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                                ? 'hover:bg-red-500/20'
-                                : 'hover:bg-red-100'
-                                }`}
-                              title="Reject"
-                            >
-                              <XCircle size={20} className={
-                                theme === 'dark' ? 'text-red-400' : 'text-red-600'
-                              } />
-                            </button>
-                          )}
-                          {submission.status !== 'pending' && (
-                            <button
-                              type="button"
-                              onClick={() => onUpdateStatus(submission.id, 'pending')}
-                              className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                                ? 'hover:bg-yellow-500/20'
-                                : 'hover:bg-yellow-100'
-                                }`}
-                              title="Mark as Pending"
-                            >
-                              <Clock size={18} className={
-                                theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'
-                              } />
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => onDelete(submission.id, submission.name)}
-                            className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                              ? 'hover:bg-gray-700'
-                              : 'hover:bg-gray-200'
-                              }`}
-                            title="Delete Submission"
-                          >
-                            <Trash2 size={20} className={
-                              theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                            } />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setExpandedRow(expandedRow === submission._id ? null : submission._id)}
-                            className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                              ? 'hover:bg-blue-500/20'
-                              : 'hover:bg-blue-100'
-                              }`}
-                            title="View Details"
-                          >
-                            <Eye size={20} className={
-                              theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
-                            } />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-
-                    {/* Expanded Row Details */}
-                    {expandedRow === submission._id && (
-                      <tr className={`border-b ${theme === 'dark'
-                        ? 'bg-gray-900/50 border-gray-800'
-                        : 'bg-gray-50 border-gray-200'
-                        }`}>
-                        <td colSpan="6" className="py-4 px-4">
-                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div>
-                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                                }`}>Phone Number</p>
-                              <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                                }`}>{submission.phone || 'N/A'}</p>
-                            </div>
-                            <div>
-                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                                }`}>WhatsApp Number</p>
-                              <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                                }`}>{submission.whatsapp || 'N/A'}</p>
-                            </div>
-                            <div>
-                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                                }`}>Section</p>
-                              <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                                }`}>{submission.section || 'N/A'}</p>
-                            </div>
-                            <div>
-                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                                }`}>Year</p>
-                              <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                                }`}>{submission.year || 'N/A'}</p>
-                            </div>
-                            <div>
-                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                                }`}>Batch</p>
-                              <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                                }`}>{submission.batch || 'N/A'}</p>
-                            </div>
-                            <div>
-                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                                }`}>GitHub Profile</p>
-                              {submission.github ? (
-                                <a
-                                  href={submission.github}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={`text-sm font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
-                                    }`}
-                                >
-                                  {submission.github}
-                                </a>
-                              ) : (
-                                <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                                  }`}>N/A</p>
-                              )}
-                            </div>
-
-                            <div>
-                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                                }`}>LinkedIn Profile</p>
-                              {submission.linkedin ? (
-                                <a
-                                  href={submission.linkedin}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={`text-sm font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
-                                    }`}
-                                >
-                                  {submission.linkedin}
-                                </a>
-                              ) : (
-                                <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                                  }`}>N/A</p>
-                              )}
-                            </div>
-
-                            <div>
-                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                                }`}>Portfolio / Website</p>
-                              {submission.portfolio ? (
-                                <a
-                                  href={submission.portfolio}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={`text-sm font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
-                                    }`}
-                                >
-                                  {submission.portfolio}
-                                </a>
-                              ) : (
-                                <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                                  }`}>N/A</p>
-                              )}
-                            </div>
-
-                            {/* Photo */}
-                            <div>
-                              <p className={`text-xs font-body mb-1 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'}`}>
-                                Student Photo
-                              </p>
-                              {submission.photo ? (
-                                <img
-                                  src={submission.photo}
-                                  alt="Student"
-                                  className="h-32 w-32 object-cover rounded-xl border-2 border-white shadow-sm"
-                                />
-                              ) : (
-                                <p className={`text-sm font-body ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                                  No photo uploaded
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </React.Fragment>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Mobile Card View - Hidden on desktop */}
-          <div className="lg:hidden space-y-4">
-            {filteredSubmissions.map((submission) => (
-              <div
-                key={submission.id}
-                className={`rounded-xl p-4 border transition-all ${theme === 'dark'
-                  ? 'glass-effect border-gray-800 hover:border-neon-cyan/30'
-                  : 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-cyan-300'
-                  }`}
-              >
-                {/* Card Header */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1 min-w-0">
-                    <h3 className={`text-lg font-heading font-bold truncate mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                      }`}>
-                      {submission.name}
-                    </h3>
-                    <p className={`text-sm font-body truncate ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                      }`}>{submission.email}</p>
-                  </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-body font-semibold flex-shrink-0 ml-2 ${submission.status === 'approved'
-                    ? theme === 'dark'
-                      ? 'bg-green-500/20 text-green-400'
-                      : 'bg-green-100 text-green-700 border border-green-300'
-                    : submission.status === 'rejected'
-                      ? theme === 'dark'
-                        ? 'bg-red-500/20 text-red-400'
-                        : 'bg-red-100 text-red-700 border border-red-300'
-                      : theme === 'dark'
-                        ? 'bg-yellow-500/20 text-yellow-400'
-                        : 'bg-yellow-100 text-yellow-700 border border-yellow-300'
-                    }`}>
-                    {submission.status}
-                  </span>
-                </div>
-
-                {/* Card Details */}
-                <div className="space-y-2 mb-4">
-                  <div className="flex justify-between text-sm">
-                    <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                      }`}>Reg. Number:</span>
-                    <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                      }`}>{submission.registrationNumber}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                      }`}>Course:</span>
-                    <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                      }`}>{submission.course}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                      }`}>Phone:</span>
-                    <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                      }`}>{submission.phone || 'N/A'}</span>
-                  </div>
-                  {submission.section && (
-                    <div className="flex justify-between text-sm">
-                      <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                        }`}>Section:</span>
-                      <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                        }`}>{submission.section}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Expanded Details */}
-                {expandedRow === submission.id && (
-                  <div className={`border-t pt-3 mb-3 space-y-4 ${theme === 'dark' ? 'border-gray-700' : 'border-gray-200'
-                    }`}>
-                    <div className="flex justify-between text-sm">
-                      <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                        }`}>WhatsApp:</span>
-                      <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                        }`}>{submission.whatsapp || 'N/A'}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                        }`}>Year:</span>
-                      <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                        }`}>{submission.year || 'N/A'}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                        }`}>Batch:</span>
-                      <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                        }`}>{submission.batch || 'N/A'}</span>
-                    </div>
-                    {submission.github && (
-                      <div className="text-sm">
-                        <span className={`font-body block mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                          }`}>GitHub:</span>
-                        <a
-                          href={submission.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
-                            }`}
-                        >
-                          {submission.github}
-                        </a>
-                      </div>
-                    )}
-
-                    {submission.linkedin && (
-                      <div className="text-sm">
-                        <span className={`font-body block mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                          }`}>LinkedIn:</span>
-                        <a
-                          href={submission.linkedin}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
-                            }`}
-                        >
-                          {submission.linkedin}
-                        </a>
-                      </div>
-                    )}
-
-                    {submission.portfolio && (
-                      <div className="text-sm">
-                        <span className={`font-body block mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                          }`}>Portfolio:</span>
-                        <a
-                          href={submission.portfolio}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`font-body hover:underline break-all ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
-                            }`}
-                        >
-                          {submission.portfolio}
-                        </a>
-                      </div>
-                    )}
-
-                    {/* Photo Display */}
-                    <div className="text-center pt-2">
-                      <p className={`text-xs font-body mb-2 font-semibold ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'}`}>
-                        Student Photo
-                      </p>
-                      {submission.photo ? (
-                        <img
-                          src={submission.photo}
-                          alt="Student"
-                          className="h-32 w-32 object-cover rounded-xl border-2 border-white shadow-sm mx-auto"
-                        />
-                      ) : (
-                        <div className={`p-4 rounded-xl border border-dashed text-center ${theme === 'dark' ? 'border-gray-700 bg-gray-800/50' : 'border-gray-300 bg-gray-50'}`}>
-                          <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                            No photo uploaded
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* Card Actions */}
-                <div className="flex flex-wrap items-center gap-2">
-                  {submission.status !== 'approved' && (
-                    <button
-                      type="button"
-                      onClick={() => onUpdateStatus(submission.id, 'approved')}
-                      className={`flex-1 min-w-[100px] px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center justify-center gap-2 ${theme === 'dark'
-                        ? 'bg-green-500/10 text-green-400 border-green-500/30 hover:bg-green-500/20'
-                        : 'bg-green-50 text-green-700 border-green-300 hover:bg-green-100'
-                        }`}
-                    >
-                      <CheckCircle size={20} />
-                      Approve
-                    </button>
-                  )}
-                  {submission.status === 'pending' && (
-                    <button
-                      type="button"
-                      onClick={() => onPromote(submission)}
-                      className={`flex-1 min-w-[100px] px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center justify-center gap-2 ${theme === 'dark'
-                        ? 'bg-purple-500/10 text-purple-400 border-purple-500/30 hover:bg-purple-500/20'
-                        : 'bg-purple-50 text-purple-700 border-purple-300 hover:bg-purple-100'
-                        }`}
-                    >
-                      <UserPlus size={16} />
-                      Promote
-                    </button>
-                  )}
-                  {submission.status !== 'rejected' && (
-                    <button
-                      type="button"
-                      onClick={() => onUpdateStatus(submission.id, 'rejected')}
-                      className={`flex-1 min-w-[100px] px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center justify-center gap-2 ${theme === 'dark'
-                        ? 'bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20'
-                        : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100'
-                        }`}
-                    >
-                      <XCircle size={20} />
-                      Reject
-                    </button>
-                  )}
-                  {submission.status !== 'pending' && (
-                    <button
-                      type="button"
-                      onClick={() => onUpdateStatus(submission.id, 'pending')}
-                      className={`flex-1 min-w-[100px] px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center justify-center gap-2 ${theme === 'dark'
-                        ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/30 hover:bg-yellow-500/20'
-                        : 'bg-yellow-50 text-yellow-700 border-yellow-300 hover:bg-yellow-100'
-                        }`}
-                    >
-                      <Clock size={16} />
-                      Pending
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onDelete(submission.id, submission.name)}
-                    className={`px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center gap-2 ${theme === 'dark'
-                      ? 'bg-gray-700/10 text-gray-400 border-gray-700/30 hover:bg-gray-700/20'
-                      : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
-                      }`}
-                    title="Delete"
-                  >
-                    <Trash2 size={20} />
-                    Delete
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setExpandedRow(expandedRow === submission._id ? null : submission._id)}
-                    className={`px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center gap-2 ${theme === 'dark'
-                      ? 'bg-blue-500/10 text-blue-400 border-blue-500/30 hover:bg-blue-500/20'
-                      : 'bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100'
-                      }`}
-                  >
-                    <Eye size={20} />
-                    {expandedRow === submission._id ? 'Less' : 'More'}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div className="text-center py-12">
-          <FileText size={48} className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'
-            }`} />
-          <p className={`font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-            }`}>
-            {searchQuery ? 'No submissions match your search' : 'No join requests found'}
-          </p>
-        </div>
-      )
-      }
-    </div >
-  );
-};
-
-const EventsContent = ({ events, onCreate, onEdit, onDelete }) => {
-  const { theme } = useTheme();
-  const [filter, setFilter] = useState('all');
-  const [selectedEvent, setSelectedEvent] = useState(null);
-  const [showRegistrationsModal, setShowRegistrationsModal] = useState(false);
-  const [registrations, setRegistrations] = useState([]);
-  const [loadingRegistrations, setLoadingRegistrations] = useState(false);
-  const [editingRegistration, setEditingRegistration] = useState(null);
-
-  const fileInputRef = useRef(null);
-
-  const handleViewRegistrations = async (event) => {
-    setSelectedEvent(event);
-    setShowRegistrationsModal(true);
-    setLoadingRegistrations(true);
-
-    try {
-      const { data } = await eventsAPI.getRegistrations(event._id);
-      // Backend returns array directly. Map to add _id for compatibility
-      const regs = Array.isArray(data) ? data : (data.registrations || []);
-      setRegistrations(regs.map(r => ({ ...r, _id: r.id || r._id })));
-    } catch (error) {
-      console.error('Error fetching registrations:', error);
-      alert('Failed to fetch registrations');
-    } finally {
-      setLoadingRegistrations(false);
-    }
-  };
-
-  const handleEditRegistration = (reg) => {
-    setEditingRegistration(reg);
-  };
-
-  const handleDeleteRegistration = async (eventId, registrationId, name) => {
-    if (window.confirm(`Are you sure you want to delete registration for ${name}?`)) {
-      try {
-        await eventsAPI.deleteRegistration(eventId, registrationId);
-        setRegistrations(registrations.filter(r => (r._id !== registrationId && r.id !== registrationId)));
-        alert('Registration deleted successfully');
-      } catch (error) {
-        console.error('Error deleting registration:', error);
-        alert('Failed to delete registration');
-      }
-    }
-  };
-
-  const handleSaveRegistration = async (e) => {
-    e.preventDefault();
-    try {
-      const { _id, id, registeredAt, ...updateData } = editingRegistration;
-      const response = await eventsAPI.updateRegistration(selectedEvent._id, _id || id, updateData);
-
-      // Update local state
-      setRegistrations(registrations.map(r =>
-        (r._id === (_id || id) || r.id === (_id || id)) ? { ...r, ...response.data } : r
-      ));
-
-      setEditingRegistration(null);
-      alert('Registration updated successfully');
-    } catch (error) {
-      console.error('Error updating registration:', error);
-      alert('Failed to update registration');
-    }
-  };
-
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const data = new Uint8Array(event.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-
-        // Add raw: false so we get formatted text (e.g. for dates) instead of Excel serial numbers
-        const json = XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
-
-        console.log("Parsed Excel Data:", json);
-
-        if (json.length === 0) {
-          alert('Excel file is empty or formatted incorrectly.');
-          return;
-        }
-
-        const confirmUpload = window.confirm(`Found ${json.length} rows in the excel file. Upload and register them?`);
-        if (!confirmUpload) return;
-
-        setLoadingRegistrations(true);
-
-        const response = await eventsAPI.bulkRegister(selectedEvent._id, json);
-
-        if (response?.data?.success) {
-          const stats = response.data.stats;
-          let msg = `Successfully registered ${stats.success} students.`;
-          if (stats.duplicates > 0) msg += `\\nSkipped ${stats.duplicates} duplicates.`;
-          if (stats.errors > 0) msg += `\\nEncountered ${stats.errors} errors.`;
-
-          if (response.data.errorDetails && response.data.errorDetails.length > 0) {
-            console.warn("Upload Warnings/Errors:", response.data.errorDetails);
-            alert(msg + "\\nCheck console for specific error details.");
-          } else {
-            alert(msg);
-          }
-
-          // Refetch registrations
-          const refreshData = await eventsAPI.getRegistrations(selectedEvent._id);
-          const regs = Array.isArray(refreshData.data) ? refreshData.data : (refreshData.data.registrations || []);
-          setRegistrations(regs.map(r => ({ ...r, _id: r.id || r._id })));
-        }
-
-      } catch (error) {
-        console.error('Error processing excel file:', error);
-        alert('Failed to process excel file. Ensure it is a valid format.');
-      } finally {
-        if (fileInputRef.current) fileInputRef.current.value = ''; // Reset input
-        setLoadingRegistrations(false);
-      }
-    };
-    reader.readAsArrayBuffer(file);
-  };
-
-  const handleExportRegistrations = async (eventId, format = 'csv') => {
-    try {
-      const response = await eventsAPI.exportRegistrations(eventId, format);
-
-      const mimeType = format === 'excel' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv;charset=utf-8;';
-      const extension = format === 'excel' ? 'xlsx' : 'csv';
-      const blob = new Blob([response.data], { type: mimeType });
-
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      const filename = `${selectedEvent?.title.replace(/[^a-z0-9]/gi, '-')}-registrations-${new Date().toISOString().split('T')[0]}.${extension}`;
-      link.setAttribute('download', filename);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Error exporting registrations:', error);
-      alert('Failed to export registrations');
-    }
-  };
-
-  const filteredEvents = events.filter(event => {
-    if (filter === 'all') return true;
-    return event?.status === filter;
-  });
-
-  const statusCounts = {
-    all: events.length,
-    upcoming: events.filter(e => e?.status === 'upcoming').length,
-    completed: events.filter(e => e?.status === 'completed').length,
-    cancelled: events.filter(e => e?.status === 'cancelled').length,
-  };
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <p className={`font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-          }`}>
-          Total Events: <span className={`font-semibold ${theme === 'dark' ? 'text-neon-purple' : 'text-purple-700'
-            }`}>{events.length}</span>
-        </p>
-        <button
-          type="button"
-          onClick={onCreate}
-          className={`flex items-center gap-2 px-4 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
-            ? 'bg-gradient-to-r from-neon-blue to-neon-purple hover:shadow-neon'
-            : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
-            }`}
-        >
-          <Calendar size={18} />
-          Create New Event
-        </button>
-      </div>
-
-      {/* Status Filters */}
-      <div className="flex flex-wrap gap-3 mb-6">
-        {['all', 'upcoming', 'completed', 'cancelled'].map((status) => (
-          <button
-            key={status}
-            type="button"
-            onClick={() => setFilter(status)}
-            className={`px-4 py-2 rounded-lg font-body text-sm transition-all border ${filter === status
-              ? theme === 'dark'
-                ? 'bg-neon-purple/20 text-neon-purple border-neon-purple'
-                : 'bg-purple-100 text-purple-800 border-purple-400'
-              : theme === 'dark'
-                ? 'bg-dark-lighter text-gray-400 hover:text-white border-transparent'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border-gray-300'
-              }`}
-          >
-            {status.charAt(0).toUpperCase() + status.slice(1)} ({statusCounts[status]})
-          </button>
-        ))}
-      </div>
-
-      {filteredEvents.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredEvents.map((event) => (
-            <div key={event._id} className={`rounded-xl overflow-hidden border transition-all ${theme === 'dark'
-              ? 'glass-effect border-gray-800 hover:border-neon-purple/30'
-              : 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-purple-300'
-              }`}>
-              {/* Event Image */}
-              <div className={`relative h-48 overflow-hidden ${theme === 'dark'
-                ? 'bg-gradient-to-br from-gray-800 to-gray-900'
-                : 'bg-gradient-to-br from-gray-100 to-gray-200'
-                }`}>
-                {event.image ? (
-                  <img
-                    src={event.image}
-                    alt={event.title}
-                    className={`w-full h-full object-contain ${theme === 'dark' ? 'bg-gray-900' : 'bg-white'
-                      }`}
-                    onError={(e) => {
-                      e.target.style.display = 'none';
-                      e.target.nextSibling.style.display = 'flex';
-                    }}
-                  />
-                ) : null}
-                <div className="w-full h-full flex items-center justify-center" style={{ display: event.image ? 'none' : 'flex' }}>
-                  <Calendar size={48} className={
-                    theme === 'dark' ? 'text-gray-600' : 'text-gray-400'
-                  } />
-                </div>
-                <div className="absolute top-4 right-4">
-                  <span className={`px-3 py-1 rounded-full text-xs font-body font-semibold ${event.status === 'upcoming'
-                    ? theme === 'dark'
-                      ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                      : 'bg-green-100 text-green-700 border border-green-300'
-                    : event.status === 'completed'
-                      ? theme === 'dark'
-                        ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                        : 'bg-blue-100 text-blue-700 border border-blue-300'
-                      : event.status === 'cancelled'
-                        ? theme === 'dark'
-                          ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                          : 'bg-red-100 text-red-700 border border-red-300'
-                        : theme === 'dark'
-                          ? 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
-                          : 'bg-gray-100 text-gray-700 border border-gray-300'
-                    }`}>
-                    {event.status}
-                  </span>
-                </div>
-              </div>
-
-              {/* Event Info */}
-              <div className="p-6">
-                <h3 className={`text-xl font-heading font-bold mb-2 line-clamp-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                  }`}>
-                  {event.title}
-                </h3>
-                <p className={`text-sm font-body mb-4 line-clamp-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                  }`}>
-                  {event.shortDescription || event.description?.replace(/<[^>]*>/g, '').substring(0, 150) || 'No description'}
-                </p>
-
-                <div className="space-y-2 mb-4">
-                  <div className={`flex items-center gap-2 text-sm font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                    }`}>
-                    <Calendar size={16} className={
-                      theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
-                    } />
-                    {event.date ? new Date(event.date).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    }) : 'No date set'}
-                  </div>
-                  {event.time && (
-                    <div className={`flex items-center gap-2 text-sm font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                      }`}>
-                      <Clock size={16} className={
-                        theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
-                      } />
-                      {event.time}
-                    </div>
-                  )}
-                  {event.location && (
-                    <div className={`flex items-center gap-2 text-sm font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                      }`}>
-                      <MapPin size={16} className={
-                        theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'
-                      } />
-                      {event.location}
-                    </div>
-                  )}
-                  <div className={`flex items-center gap-2 text-sm font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                    }`}>
-                    <Users size={16} className={
-                      theme === 'dark' ? 'text-neon-purple' : 'text-purple-600'
-                    } />
-                    {event.registrationCount || 0} Registrations
-                  </div>
-                  {event.slug && (
-                    <div className={`flex items-center gap-2 text-xs font-mono mt-2 pt-2 border-t ${theme === 'dark'
-                      ? 'text-gray-500 border-gray-800'
-                      : 'text-gray-500 border-gray-200'
-                      }`}>
-                      <span className={theme === 'dark' ? 'text-gray-600' : 'text-gray-500'}>URL:</span>
-                      <span className={theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'}>/events/{event.slug}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Actions */}
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleViewRegistrations(event)}
-                    className={`px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center justify-center gap-1 ${theme === 'dark'
-                      ? 'bg-neon-cyan/10 text-neon-cyan border-neon-cyan/30 hover:bg-neon-cyan/20'
-                      : 'bg-cyan-50 text-cyan-700 border-cyan-300 hover:bg-cyan-100'
-                      }`}
-                    title="View Registrations"
-                  >
-                    <Users size={14} />
-                    View
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onEdit(event)}
-                    className={`px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center justify-center gap-1 ${theme === 'dark'
-                      ? 'bg-neon-blue/10 text-neon-blue border-neon-blue/30 hover:bg-neon-blue/20'
-                      : 'bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100'
-                      }`}
-                  >
-                    <Eye size={20} />
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(event._id, event.title)}
-                    className={`px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center justify-center gap-1 ${theme === 'dark'
-                      ? 'bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20'
-                      : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100'
-                      }`}
-                  >
-                    <Trash2 size={20} />
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-12">
-          <Calendar size={48} className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'
-            }`} />
-          <p className={`font-body mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-            }`}>
-            {filter === 'all' ? 'No events found' : `No ${filter} events found`}
-          </p>
-          <button
-            type="button"
-            onClick={onCreate}
-            className={`inline-flex items-center gap-2 px-6 py-3 text-white font-body rounded-xl transition-all ${theme === 'dark'
-              ? 'bg-gradient-to-r from-neon-blue to-neon-purple hover:shadow-neon'
-              : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
-              }`}
-          >
-            <Calendar size={18} />
-            Create First Event
-          </button>
-        </div>
-      )}
-
-      {/* Quick Stats */}
-      {filteredEvents.length > 0 && (
-        <div className={`mt-8 p-6 rounded-xl ${theme === 'dark' ? 'bg-dark-lighter' : 'bg-gray-100'
-          }`}>
-          <h3 className={`text-lg font-heading font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-            }`}>Event Statistics</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="text-center">
-              <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-neon-purple' : 'text-purple-600'
-                }`}>{statusCounts.all}</div>
-              <div className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Total Events</div>
-            </div>
-            <div className="text-center">
-              <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'
-                }`}>{statusCounts.upcoming}</div>
-              <div className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Upcoming</div>
-            </div>
-            <div className="text-center">
-              <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
-                }`}>{statusCounts.completed}</div>
-              <div className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Completed</div>
-            </div>
-            <div className="text-center">
-              <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-red-400' : 'text-red-600'
-                }`}>{statusCounts.cancelled}</div>
-              <div className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Cancelled</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Registrations Modal */}
-      {showRegistrationsModal && selectedEvent && (
-        <div className={`fixed inset-0 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fadeIn ${theme === 'dark' ? 'bg-black/80' : 'bg-gray-900/50'
-          }`}>
-          <div className={`rounded-3xl border max-w-6xl w-full max-h-[90vh] flex flex-col ${theme === 'dark'
-            ? 'bg-gray-900 border-gray-800'
-            : 'bg-white border-gray-200 shadow-2xl'
-            }`}>
-            {/* Header */}
-            <div className={`shrink-0 border-b p-6 flex items-center justify-between rounded-t-3xl ${theme === 'dark'
-              ? 'bg-gray-900 border-gray-800'
-              : 'bg-white border-gray-200'
-              }`}>
-              <div>
-                <h2 className={`text-3xl font-heading font-bold ${theme === 'dark' ? 'gradient-text' : 'text-gray-900'
-                  }`}>
-                  Event Registrations
-                </h2>
-                <p className={`font-body mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                  }`}>{selectedEvent.title}</p>
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <div className="flex bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
-                  <button
-                    onClick={() => handleExportRegistrations(selectedEvent._id, 'csv')}
-                    className={`flex items-center gap-2 px-3 py-2 font-body text-sm rounded-lg transition-all ${theme === 'dark'
-                      ? 'hover:bg-gray-700 text-gray-300 hover:text-white'
-                      : 'hover:bg-white hover:shadow-sm text-gray-600 hover:text-gray-900'
-                      }`}
-                    title="Export CSV"
-                  >
-                    <FileText size={20} />
-                    <span className="hidden sm:inline">CSV</span>
-                  </button>
-                  <button
-                    onClick={() => handleExportRegistrations(selectedEvent._id, 'excel')}
-                    className={`flex items-center gap-2 px-3 py-2 font-body text-sm rounded-lg transition-all ${theme === 'dark'
-                      ? 'bg-neon-cyan/20 text-neon-cyan shadow border border-neon-cyan/30'
-                      : 'bg-white text-cyan-700 shadow-sm border border-cyan-100'
-                      }`}
-                    title="Export Excel"
-                  >
-                    <FileSpreadsheet size={20} />
-                    <span className="hidden sm:inline">Excel</span>
-                  </button>
-                </div>
-
-                {/* Upload Excel Button */}
-                <input
-                  type="file"
-                  accept=".xlsx, .xls, .csv"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`flex items-center gap-2 px-3 py-2 font-body text-sm rounded-xl transition-all ${theme === 'dark'
-                    ? 'bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:shadow-neon'
-                    : 'bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:shadow-lg'
-                    }`}
-                  title="Upload Excel generated from Google Forms"
-                >
-                  <Upload size={16} />
-                  <span className="hidden sm:inline">Upload</span>
-                </button>
-
-                <button
-                  onClick={() => setShowRegistrationsModal(false)}
-                  className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-gray-800' : 'hover:bg-gray-100'
-                    }`}
-                >
-                  <X size={24} className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} />
-                </button>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="px-6 pb-6 pt-2 overflow-y-auto flex-1 rounded-b-3xl">
-              {loadingRegistrations ? (
-                <div className="text-center py-12">
-                  <div className={`w-12 h-12 border-4 border-t-transparent rounded-full animate-spin mx-auto mb-4 ${theme === 'dark' ? 'border-neon-blue' : 'border-blue-600'
-                    }`}></div>
-                  <div className={`text-xl font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                    }`}>Loading registrations...</div>
-                </div>
-              ) : registrations.length > 0 ? (
-                <>
-                  <div className={`mb-6 p-4 border rounded-xl mt-4 ${theme === 'dark'
-                    ? 'bg-neon-blue/10 border-neon-blue/30'
-                    : 'bg-blue-50 border-blue-200'
-                    }`}>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                          }`}>Total Registrations</p>
-                        <p className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-700'
-                          }`}>{registrations.length}</p>
-                      </div>
-                      <div>
-                        <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                          }`}>Latest Registration</p>
-                        <p className={`text-lg font-heading font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'
-                          }`}>
-                          {registrations[0]?.registeredAt ? new Date(registrations[0].registeredAt).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          }) : 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Desktop Table View */}
-                  <div className="hidden lg:block pb-4">
-                    <table className="w-full">
-                      <thead className={`sticky top-0 z-10 ${theme === 'dark' ? 'bg-gray-900' : 'bg-white'}`}>
-                        <tr className={`border-b shadow-sm ${theme === 'dark' ? 'border-gray-700' : 'border-gray-300'
-                          }`}>
-                          <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                            }`}>Name</th>
-                          <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                            }`}>Email</th>
-                          <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                            }`}>Reg. No</th>
-                          <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                            }`}>Phone</th>
-                          <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                            }`}>Course</th>
-                          <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                            }`}>Section</th>
-                          <th className={`text-left py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                            }`}>Registered</th>
-                          <th className={`text-center py-3 px-4 font-body text-sm font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'
-                            }`}>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {registrations.map((reg) => (
-                          <tr key={reg._id} className={`border-b transition-colors ${theme === 'dark'
-                            ? 'border-gray-800 hover:bg-white/5'
-                            : 'border-gray-200 hover:bg-gray-50'
-                            }`}>
-                            <td className={`py-3 px-4 font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                              }`}>{reg.name}</td>
-                            <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                              }`}>{reg.email || 'N/A'}</td>
-                            <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                              }`}>{reg.registrationNo}</td>
-                            <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                              }`}>{reg.phoneNumber}</td>
-                            <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                              }`}>{reg.course || 'N/A'}</td>
-                            <td className={`py-3 px-4 font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                              }`}>{reg.section}</td>
-                            <td className={`py-3 px-4 font-body text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                              }`}>
-                              {reg.registeredAt ? new Date(reg.registeredAt).toLocaleDateString('en-US', {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric'
-                              }) : 'N/A'}
-                            </td>
-                            <td className="py-3 px-4 flex justify-center gap-2">
-                              <button
-                                onClick={() => handleEditRegistration(reg)}
-                                className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                                  ? 'text-blue-400 hover:bg-blue-500/20'
-                                  : 'text-blue-600 hover:bg-blue-100'}`}
-                                title="Edit Registration"
-                              >
-                                <Edit size={20} />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteRegistration(selectedEvent._id, reg._id || reg.id, reg.name)}
-                                className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                                  ? 'text-red-400 hover:bg-red-500/20'
-                                  : 'text-red-600 hover:bg-red-100'}`}
-                                title="Delete Registration"
-                              >
-                                <Trash2 size={20} />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Mobile Card View */}
-                  <div className="lg:hidden space-y-4">
-                    {registrations.map((reg) => (
-                      <div
-                        key={reg._id}
-                        className={`rounded-xl p-4 border transition-all ${theme === 'dark'
-                          ? 'glass-effect border-gray-800 hover:border-neon-purple/30'
-                          : 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-purple-300'
-                          }`}
-                      >
-                        {/* Card Header */}
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex-1 min-w-0">
-                            <h3 className={`text-lg font-heading font-bold truncate mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                              }`}>
-                              {reg.name}
-                            </h3>
-                            <p className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                              }`}>{reg.email || 'No email'} • {reg.registrationNo}</p>
-                          </div>
-                        </div>
-
-                        {/* Card Details */}
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                              }`}>Phone:</span>
-                            <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                              }`}>{reg.phoneNumber}</span>
-                          </div>
-                          <div className="flex justify-between text-sm">
-                            <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                              }`}>Course:</span>
-                            <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                              }`}>{reg.course || 'N/A'}</span>
-                          </div>
-                          <div className="flex justify-between text-sm">
-                            <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                              }`}>Section:</span>
-                            <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                              }`}>{reg.section}</span>
-                          </div>
-                          <div className="flex justify-between text-sm">
-                            <span className={`font-body ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                              }`}>Registered:</span>
-                            <span className={`font-body font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                              }`}>
-                              {reg.registeredAt ? new Date(reg.registeredAt).toLocaleDateString('en-US', {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric'
-                              }) : 'N/A'}
-                            </span>
-                          </div>
-
-                          {/* Actions */}
-                          <div className="flex gap-2 pt-2 mt-2 border-t border-gray-200 dark:border-gray-800">
-                            <button
-                              onClick={() => handleEditRegistration(reg)}
-                              className={`flex-1 py-2 rounded-lg transition-colors font-body text-sm flex items-center justify-center gap-2 ${theme === 'dark'
-                                ? 'bg-blue-500/10 text-blue-400 hover:bg-blue-500/20'
-                                : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}
-                            >
-                              <Edit size={20} /> Edit
-                            </button>
-                            <button
-                              onClick={() => handleDeleteRegistration(selectedEvent._id, reg._id || reg.id, reg.name)}
-                              className={`flex-1 py-2 rounded-lg transition-colors font-body text-sm flex items-center justify-center gap-2 ${theme === 'dark'
-                                ? 'bg-red-500/10 text-red-400 hover:bg-red-500/20'
-                                : 'bg-red-50 text-red-600 hover:bg-red-100'}`}
-                            >
-                              <Trash2 size={20} /> Delete
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <div className="text-center py-12">
-                  <Users size={48} className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'
-                    }`} />
-                  <p className={`font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                    }`}>No registrations yet</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Edit Registration Modal */}
-      {editingRegistration && (
-        <div className={`fixed inset-0 backdrop-blur-sm z-[110] flex items-center justify-center p-4 animate-fadeIn ${theme === 'dark' ? 'bg-black/80' : 'bg-gray-900/50'}`}>
-          <div className={`rounded-xl border max-w-md w-full shadow-2xl overflow-hidden ${theme === 'dark' ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'}`}>
-            <div className={`p-4 border-b flex justify-between items-center ${theme === 'dark' ? 'border-gray-800 bg-gray-900' : 'border-gray-200 bg-gray-50'}`}>
-              <h3 className={`text-lg font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Edit Registration</h3>
-              <button onClick={() => setEditingRegistration(null)} className={theme === 'dark' ? 'text-gray-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'}>
-                <X size={20} />
-              </button>
-            </div>
-            <form onSubmit={handleSaveRegistration} className="p-4 space-y-4">
-              <div>
-                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Name</label>
-                <input
-                  type="text"
-                  required
-                  value={editingRegistration.name || ''}
-                  onChange={(e) => setEditingRegistration({ ...editingRegistration, name: e.target.value })}
-                  className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
-                />
-              </div>
-              <div>
-                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Email</label>
-                <input
-                  type="email"
-                  required
-                  value={editingRegistration.email || ''}
-                  onChange={(e) => setEditingRegistration({ ...editingRegistration, email: e.target.value })}
-                  className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
-                />
-              </div>
-              <div>
-                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Registration Number</label>
-                <input
-                  type="text"
-                  required
-                  value={editingRegistration.registrationNo || ''}
-                  onChange={(e) => setEditingRegistration({ ...editingRegistration, registrationNo: e.target.value })}
-                  className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
-                />
-              </div>
-              <div>
-                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Phone Number</label>
-                <input
-                  type="text"
-                  required
-                  value={editingRegistration.phoneNumber || ''}
-                  onChange={(e) => setEditingRegistration({ ...editingRegistration, phoneNumber: e.target.value })}
-                  className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Course</label>
-                  <input
-                    type="text"
-                    value={editingRegistration.course || ''}
-                    onChange={(e) => setEditingRegistration({ ...editingRegistration, course: e.target.value })}
-                    className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
-                  />
-                </div>
-                <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Section</label>
-                  <input
-                    type="text"
-                    value={editingRegistration.section || ''}
-                    onChange={(e) => setEditingRegistration({ ...editingRegistration, section: e.target.value })}
-                    className={`w-full px-3 py-2 rounded-lg border font-body text-sm ${theme === 'dark' ? 'bg-black/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'} focus:outline-none`}
-                  />
-                </div>
-              </div>
-              <div className="pt-4 flex justify-end gap-2 border-t mt-4 border-gray-200 dark:border-gray-800">
-                <button
-                  type="button"
-                  onClick={() => setEditingRegistration(null)}
-                  className={`px-4 py-2 rounded-lg font-body text-sm transition-colors ${theme === 'dark' ? 'hover:bg-gray-800 text-gray-300' : 'hover:bg-gray-100 text-gray-700'}`}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className={`px-4 py-2 rounded-lg font-body text-sm font-medium transition-colors ${theme === 'dark' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
-                >
-                  Save Changes
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-const TestimonialsContent = ({ testimonials, onUpdateStatus, onDelete }) => {
-  const { theme } = useTheme();
-  const [filter, setFilter] = useState('all');
-
-  const filteredTestimonials = testimonials.filter(testimonial => {
-    if (filter === 'all') return true;
-    return testimonial?.status === filter;
-  });
-
-  const statusCounts = {
-    all: testimonials.length,
-    pending: testimonials.filter(t => t?.status === 'pending').length,
-    approved: testimonials.filter(t => t?.status === 'approved').length,
-    rejected: testimonials.filter(t => t?.status === 'rejected').length,
-  };
-
-  const renderStars = (rating) => {
-    return (
-      <div className="flex gap-1">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <svg
-            key={star}
-            className={`w-4 h-4 ${star <= rating ? 'text-yellow-400 fill-yellow-400' : theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`}
-            viewBox="0 0 20 20"
-            fill="currentColor"
-          >
-            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-          </svg>
-        ))}
-      </div>
-    );
-  };
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <p className={`font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-          }`}>
-          Total Feedback: <span className={`font-semibold ${theme === 'dark' ? 'text-neon-pink' : 'text-pink-700'
-            }`}>{testimonials.length}</span>
-        </p>
-        <a
-          href="/feedback"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`flex items-center gap-2 px-4 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
-            ? 'bg-gradient-to-r from-neon-blue to-neon-purple hover:shadow-neon'
-            : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
-            }`}
-        >
-          <MessageSquare size={18} />
-          View Feedback Page
-        </a>
-      </div>
-
-      {/* Status Filters */}
-      <div className="flex flex-wrap gap-3 mb-6">
-        {['all', 'pending', 'approved', 'rejected'].map((status) => (
-          <button
-            key={status}
-            type="button"
-            onClick={() => setFilter(status)}
-            className={`px-4 py-2 rounded-lg font-body text-sm transition-all border ${filter === status
-              ? theme === 'dark'
-                ? 'bg-neon-pink/20 text-neon-pink border-neon-pink'
-                : 'bg-pink-100 text-pink-800 border-pink-400'
-              : theme === 'dark'
-                ? 'bg-dark-lighter text-gray-400 hover:text-white border-transparent'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border-gray-300'
-              }`}
-          >
-            {status.charAt(0).toUpperCase() + status.slice(1)} ({statusCounts[status]})
-          </button>
-        ))}
-      </div>
-
-      {filteredTestimonials.length > 0 ? (
-        <div className="space-y-6">
-          {filteredTestimonials.map((testimonial) => (
-            <div key={testimonial._id} className={`rounded-xl p-6 border transition-all ${theme === 'dark'
-              ? 'glass-effect border-gray-800 hover:border-neon-pink/30'
-              : 'bg-white border-gray-200 shadow-md hover:shadow-lg hover:border-pink-300'
-              }`}>
-              <div className="flex flex-col md:flex-row gap-6">
-                {/* Avatar */}
-                <div className="flex-shrink-0">
-                  <div className={`w-16 h-16 rounded-full flex items-center justify-center text-white text-xl font-heading font-bold ${theme === 'dark'
-                    ? 'bg-gradient-to-br from-neon-pink to-neon-purple'
-                    : 'bg-gradient-to-br from-pink-500 to-purple-600'
-                    }`}>
-                    {testimonial.name.charAt(0)}
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 min-w-0">
-                  {/* Header */}
-                  <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-                    <div>
-                      <h3 className={`text-xl font-heading font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-                        }`}>
-                        {testimonial.name}
-                      </h3>
-                      <p className={`text-sm font-body mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                        }`}>
-                        {testimonial.role} • {testimonial.email}
-                      </p>
-                      <div className="flex items-center gap-3">
-                        {renderStars(testimonial.rating)}
-                        <span className={`text-xs font-mono ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-                          }`}>
-                          {new Date(testimonial.createdAt).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                    <span className={`px-4 py-2 rounded-full text-sm font-body font-semibold ${testimonial.status === 'approved'
-                      ? theme === 'dark'
-                        ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                        : 'bg-green-100 text-green-700 border border-green-300'
-                      : testimonial.status === 'rejected'
-                        ? theme === 'dark'
-                          ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                          : 'bg-red-100 text-red-700 border border-red-300'
-                        : theme === 'dark'
-                          ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'
-                          : 'bg-yellow-100 text-yellow-700 border border-yellow-300'
-                      }`}>
-                      {testimonial.status.charAt(0).toUpperCase() + testimonial.status.slice(1)}
-                    </span>
-                  </div>
-
-                  {/* Message */}
-                  <div className={`mb-4 p-4 rounded-lg ${theme === 'dark' ? 'bg-gray-800/50' : 'bg-gray-50'
-                    }`}>
-                    <p className={`font-body leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
-                      }`}>
-                      "{testimonial.message}"
-                    </p>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    {testimonial.status !== 'approved' && (
-                      <button
-                        type="button"
-                        onClick={() => onUpdateStatus(testimonial._id, 'approved')}
-                        className={`px-4 py-2 border rounded-lg text-sm font-body transition-all flex items-center gap-2 ${theme === 'dark'
-                          ? 'bg-green-500/10 text-green-400 border-green-500/30 hover:bg-green-500/20'
-                          : 'bg-green-50 text-green-700 border-green-300 hover:bg-green-100'
-                          }`}
-                      >
-                        <CheckCircle size={20} />
-                        Approve
-                      </button>
-                    )}
-                    {testimonial.status !== 'rejected' && (
-                      <button
-                        type="button"
-                        onClick={() => onUpdateStatus(testimonial._id, 'rejected')}
-                        className={`px-4 py-2 border rounded-lg text-sm font-body transition-all flex items-center gap-2 ${theme === 'dark'
-                          ? 'bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20'
-                          : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100'
-                          }`}
-                      >
-                        <XCircle size={20} />
-                        Reject
-                      </button>
-                    )}
-                    {testimonial.status !== 'pending' && (
-                      <button
-                        type="button"
-                        onClick={() => onUpdateStatus(testimonial._id, 'pending')}
-                        className={`px-4 py-2 border rounded-lg text-sm font-body transition-all flex items-center gap-2 ${theme === 'dark'
-                          ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/30 hover:bg-yellow-500/20'
-                          : 'bg-yellow-50 text-yellow-700 border-yellow-300 hover:bg-yellow-100'
-                          }`}
-                      >
-                        <Clock size={16} />
-                        Mark Pending
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onDelete(testimonial._id, testimonial.name)}
-                      className={`px-4 py-2 border rounded-lg text-sm font-body transition-all flex items-center gap-2 ${theme === 'dark'
-                        ? 'bg-gray-500/10 text-gray-400 border-gray-500/30 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30'
-                        : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-red-50 hover:text-red-700 hover:border-red-300'
-                        }`}
-                    >
-                      <Trash2 size={20} />
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-12">
-          <MessageSquare size={48} className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'
-            }`} />
-          <p className={`font-body mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-            }`}>
-            {filter === 'all' ? 'No testimonials found' : `No ${filter} testimonials found`}
-          </p>
-          <a
-            href="/feedback"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`inline-flex items-center gap-2 px-6 py-3 text-white font-body rounded-xl transition-all ${theme === 'dark'
-              ? 'bg-gradient-to-r from-neon-blue to-neon-purple hover:shadow-neon'
-              : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
-              }`}
-          >
-            <MessageSquare size={18} />
-            Go to Feedback Page
-          </a>
-        </div>
-      )}
-
-      {/* Quick Stats */}
-      {filteredTestimonials.length > 0 && (
-        <div className={`mt-8 p-6 rounded-xl ${theme === 'dark' ? 'bg-dark-lighter' : 'bg-gray-100'
-          }`}>
-          <h3 className={`text-lg font-heading font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'
-            }`}>Quick Stats</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="text-center">
-              <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-neon-pink' : 'text-pink-600'
-                }`}>{statusCounts.all}</div>
-              <div className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Total Feedback</div>
-            </div>
-            <div className="text-center">
-              <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'
-                }`}>{statusCounts.pending}</div>
-              <div className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Pending Review</div>
-            </div>
-            <div className="text-center">
-              <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'
-                }`}>{statusCounts.approved}</div>
-              <div className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Approved</div>
-            </div>
-            <div className="text-center">
-              <div className={`text-2xl font-heading font-bold ${theme === 'dark' ? 'text-red-400' : 'text-red-600'
-                }`}>{statusCounts.rejected}</div>
-              <div className={`text-sm font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>Rejected</div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-const MembersContent = ({ members, onCreate, onEdit, onDelete }) => {
-  const { theme } = useTheme();
-
-  const getRoleIcon = (role) => {
-    const roleColors = {
-      'faculty-incharge': 'text-purple-500',
-      'president': 'text-red-500',
-      'vice-president': 'text-orange-500',
-      'event-coordinator': 'text-yellow-500',
-      'technical-lead': 'text-blue-500',
-      'developer': 'text-green-500',
-      'designer': 'text-pink-500',
-      'content-writer': 'text-indigo-500',
-      'social-media-manager': 'text-cyan-500',
-      'other': 'text-gray-500'
-    };
-    return roleColors[role] || 'text-gray-500';
-  };
-
-  const formatRole = (role) => {
-    if (!role) return 'Unknown Role';
-    return role.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-  };
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className={`text-2xl font-heading font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            Team Members
-          </h2>
-          <p className={`font-body text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-            Total Members: <span className={`font-semibold ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-700'}`}>{members.length}</span>
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onCreate}
-          className={`flex items-center gap-2 px-4 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
-            ? 'bg-gradient-to-r from-neon-blue to-neon-purple hover:shadow-neon'
-            : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
-            }`}
-        >
-          <Users size={18} />
-          Add New Member
-        </button>
-      </div>
-
-      {members.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {members.map((member) => (
-            <div key={member._id} className={`rounded-2xl p-6 border transition-all hover:scale-105 transform duration-300 ${theme === 'dark'
-              ? 'glass-effect border-gray-800 hover:border-neon-cyan/50'
-              : 'bg-white border-gray-200 shadow-md hover:shadow-xl hover:border-cyan-400'
-              }`}>
-              {/* Photo */}
-              <div className="text-center mb-4">
-                {member.image ? (
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    className={`w-24 h-24 rounded-full mx-auto mb-3 object-cover border-4 ${theme === 'dark' ? 'border-neon-cyan/30' : 'border-cyan-300'
-                      }`}
-                  />
-                ) : (
-                  <div className={`w-24 h-24 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-3xl font-heading font-bold ${theme === 'dark'
-                    ? 'bg-gradient-to-br from-neon-cyan to-neon-blue'
-                    : 'bg-gradient-to-br from-cyan-500 to-blue-600'
-                    }`}>
-                    {member.name.charAt(0)}
-                  </div>
-                )}
-              </div>
-
-              {/* Name and Role */}
-              <div className="text-center mb-4">
-                <h3 className={`text-lg font-heading font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {member.name}
-                </h3>
-                <p className={`text-sm font-body font-semibold ${getRoleIcon(member.role)}`}>
-                  {formatRole(member.role)}
-                </p>
-              </div>
-
-              {/* Bio */}
-              {member.bio && (
-                <div className="mb-4">
-                  <p className={`text-xs font-body text-center line-clamp-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {member.bio}
-                  </p>
-                </div>
-              )}
-
-              {/* Social Links */}
-              <div className="flex items-center justify-center gap-3 mb-4">
-                {member.github && (
-                  <a
-                    href={member.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                      ? 'bg-gray-800 hover:bg-gray-700 text-gray-300'
-                      : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                      }`}
-                    title="GitHub"
-                  >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                    </svg>
-                  </a>
-                )}
-                {member.linkedin && (
-                  <a
-                    href={member.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                      ? 'bg-blue-900/30 hover:bg-blue-900/50 text-blue-400'
-                      : 'bg-blue-50 hover:bg-blue-100 text-blue-600'
-                      }`}
-                    title="LinkedIn"
-                  >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                    </svg>
-                  </a>
-                )}
-                {member.twitter && (
-                  <a
-                    href={member.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`p-2 rounded-lg transition-colors ${theme === 'dark'
-                      ? 'bg-sky-900/30 hover:bg-sky-900/50 text-sky-400'
-                      : 'bg-sky-50 hover:bg-sky-100 text-sky-600'
-                      }`}
-                    title="Twitter"
-                  >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
-                    </svg>
-                  </a>
-                )}
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onEdit(member)}
-                  className={`flex-1 px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center justify-center gap-1 ${theme === 'dark'
-                    ? 'bg-neon-cyan/10 text-neon-cyan border-neon-cyan/30 hover:bg-neon-cyan/20'
-                    : 'bg-cyan-50 text-cyan-700 border-cyan-300 hover:bg-cyan-100'
-                    }`}
-                >
-                  <Eye size={20} />
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDelete(member._id, member.name)}
-                  className={`flex-1 px-3 py-2 border rounded-lg text-sm font-body transition-all flex items-center justify-center gap-1 ${theme === 'dark'
-                    ? 'bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20'
-                    : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100'
-                    }`}
-                >
-                  <Trash2 size={20} />
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-12">
-          <Users size={48} className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'
-            }`} />
-          <p className={`font-body mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-            }`}>No members found</p>
-          <button
-            type="button"
-            onClick={onCreate}
-            className={`inline-flex items-center gap-2 px-6 py-3 text-white font-body rounded-xl transition-all ${theme === 'dark'
-              ? 'bg-gradient-to-r from-neon-blue to-neon-purple hover:shadow-neon'
-              : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
-              }`}
-          >
-            <Users size={18} />
-            Add First Member
-          </button>
-        </div>
-      )
-      }
-    </div >
-  );
-};
-
-// Students Content Component - Excel-like Table View
-const StudentsContent = ({ students }) => {
-  const { theme } = useTheme();
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className={`text-2xl font-heading font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            All Students
-          </h2>
-          <p className={`font-body text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-            Total Approved Students: <span className={`font-semibold ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-700'}`}>{students.length}</span>
-          </p>
-        </div>
-        <button
-          onClick={() => {
-            // Export to Excel functionality
-            const csvContent = [
-              ['Photo', 'Name', 'Registration No', 'Email', 'Phone', 'Course', 'Department', 'Section', 'Year', 'GitHub', 'LinkedIn', 'Portfolio'],
-              ...students.map(s => [
-                `"${(s.photo || 'No Photo').replace(/"/g, '""')}"`,
-                `"${(s.name || '').replace(/"/g, '""')}"`,
-                `"${(s.registrationNumber || '').replace(/"/g, '""')}"`,
-                `"${(s.email || '').replace(/"/g, '""')}"`,
-                `"${(s.phone || '').replace(/"/g, '""')}"`,
-                `"${(s.course || '').replace(/"/g, '""')}"`,
-                `"${(s.department || '').replace(/"/g, '""')}"`,
-                `"${(s.section || '').replace(/"/g, '""')}"`,
-                `"${(s.year || 'N/A').replace(/"/g, '""')}"`,
-                `"${(s.github || 'N/A').replace(/"/g, '""')}"`,
-                `"${(s.linkedin || 'N/A').replace(/"/g, '""')}"`,
-                `"${(s.portfolio || 'N/A').replace(/"/g, '""')}"`
-              ])
-            ].map(row => row.join(',')).join('\n');
-
-            const blob = new Blob([csvContent], { type: 'text/csv' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `students_${new Date().toISOString().split('T')[0]}.csv`;
-            a.click();
-          }}
-          className={`flex items-center gap-2 px-4 py-2 text-white font-body rounded-xl transition-all ${theme === 'dark'
-            ? 'bg-gradient-to-r from-green-600 to-emerald-600 hover:shadow-neon'
-            : 'bg-gradient-to-r from-green-600 to-emerald-600 hover:shadow-lg'
-            }`}
-        >
-          <Download size={20} />
-          Export to Excel
-        </button>
-      </div>
-
-      {students.length > 0 ? (
-        <div className={`overflow-x-auto rounded-xl border ${theme === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
-          <table className="w-full">
-            <thead className={`${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50'}`}>
-              <tr>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  Photo
-                </th>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  Name
-                </th>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  Reg. Number
-                </th>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  Email
-                </th>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  Phone
-                </th>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  Course
-                </th>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  Department
-                </th>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  Section
-                </th>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  Year
-                </th>
-                <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-700'}`}>
-                  GitHub
-                </th>
-              </tr>
-            </thead>
-            <tbody className={`divide-y ${theme === 'dark' ? 'divide-gray-800' : 'divide-gray-200'}`}>
-              {students.map((student, index) => (
-                <tr
-                  key={student._id || index}
-                  className={`transition-colors ${theme === 'dark'
-                    ? 'hover:bg-gray-900/50'
-                    : 'hover:bg-gray-50'
-                    }`}
-                >
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    {student.photo ? (
-                      <img
-                        src={student.photo}
-                        alt={student.name}
-                        className="w-10 h-10 rounded-full object-cover border-2 border-cyan-300"
-                      />
-                    ) : (
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold ${theme === 'dark'
-                        ? 'bg-gradient-to-br from-neon-cyan to-neon-blue'
-                        : 'bg-gradient-to-br from-cyan-500 to-blue-600'
-                        }`}>
-                        {student.name.charAt(0)}
-                      </div>
-                    )}
-                  </td>
-                  <td className={`px-4 py-3 whitespace-nowrap font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {student.name}
-                  </td>
-                  <td className={`px-4 py-3 whitespace-nowrap ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    {student.registrationNumber}
-                  </td>
-                  <td className={`px-4 py-3 whitespace-nowrap text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {student.email}
-                  </td>
-                  <td className={`px-4 py-3 whitespace-nowrap text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {student.phone}
-                  </td>
-                  <td className={`px-4 py-3 whitespace-nowrap text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {student.course}
-                  </td>
-                  <td className={`px-4 py-3 whitespace-nowrap text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {student.department}
-                  </td>
-                  <td className={`px-4 py-3 whitespace-nowrap text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {student.section}
-                  </td>
-                  <td className={`px-4 py-3 whitespace-nowrap text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {student.year || 'N/A'}
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    {student.github ? (
-                      <a
-                        href={student.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`text-sm hover:underline ${theme === 'dark' ? 'text-neon-cyan' : 'text-cyan-600'}`}
-                      >
-                        View Profile
-                      </a>
-                    ) : (
-                      <span className={`text-sm ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`}>N/A</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="text-center py-12">
-          <Users size={48} className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} />
-          <p className={`font-body mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-            No approved students found
-          </p>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default Admin;
-
-// Modal Components
 const CreateModal = ({ type, onClose, onSuccess }) => {
   const { theme } = useTheme();
   const [formData, setFormData] = useState({});
@@ -3268,6 +1317,22 @@ const CreateModal = ({ type, onClose, onSuccess }) => {
                       : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
                       }`}
                     placeholder="Leave empty for unlimited"
+                  />
+                </div>
+                <div>
+                  <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'
+                    }`}>
+                    Registration Deadline
+                  </label>
+                  <input
+                    type="datetime-local"
+                    name="registrationDeadline"
+                    value={formData.registrationDeadline ? new Date(new Date(formData.registrationDeadline).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''}
+                    onChange={(e) => setFormData({ ...formData, registrationDeadline: e.target.value ? new Date(e.target.value).toISOString() : null })}
+                    className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark'
+                      ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue'
+                      : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                      }`}
                   />
                 </div>
                 <div>
@@ -4114,6 +2179,22 @@ const EditModal = ({ type, item, onClose, onSuccess }) => {
                 <div>
                   <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'
                     }`}>
+                    Registration Deadline
+                  </label>
+                  <input
+                    type="datetime-local"
+                    name="registrationDeadline"
+                    value={formData.registrationDeadline ? new Date(new Date(formData.registrationDeadline).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''}
+                    onChange={(e) => setFormData({ ...formData, registrationDeadline: e.target.value ? new Date(e.target.value).toISOString() : null })}
+                    className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark'
+                      ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue'
+                      : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                      }`}
+                  />
+                </div>
+                <div>
+                  <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'
+                    }`}>
                     Tags (comma-separated)
                   </label>
                   <input
@@ -4567,3 +2648,5 @@ const EditModal = ({ type, item, onClose, onSuccess }) => {
 };
 
 
+
+export default Admin;

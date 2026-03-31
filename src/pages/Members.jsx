@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Users, Github, Linkedin, Twitter } from 'lucide-react';
+import { Users, Github, Linkedin, Twitter, Search } from 'lucide-react';
 import { gsap } from 'gsap';
 import Footer from '../components/Footer';
 import LazyImage from '../components/LazyImage';
 import { membersAPI } from '../utils/api';
 import { useTheme } from '../context/ThemeContext';
+import { fetchWithCache } from '../utils/cache';
 
 const Members = () => {
   const [members, setMembers] = useState([]);
   const [selectedRole, setSelectedRole] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const { theme } = useTheme();
 
@@ -27,10 +29,8 @@ const Members = () => {
 
   const fetchMembers = async () => {
     try {
-      const { data } = await membersAPI.getAll();
-      // Normalize API response: support array or object with data/members key
+      const { data } = await fetchWithCache('members-list', () => membersAPI.getAll(), 15 * 60 * 1000);
       let list = Array.isArray(data) ? data : (data?.data ?? data?.members ?? []);
-      // Ensure each member has _id set from id for compatibility with keying logic
       list = list.map(m => ({ ...m, _id: m._id || m.id }));
       if (list.length > 0) {
         setMembers(list);
@@ -215,13 +215,19 @@ const Members = () => {
   };
 
   const filteredMembers = getFilteredMembers();
+  const searchedMembers = searchQuery
+    ? filteredMembers.filter(m =>
+        m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        getRoleDisplay(m.role).toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : filteredMembers;
 
   // Group members by role for better organization
   const groupedMembers = {
-    faculty: filteredMembers.filter(m => ['faculty-incharge', 'faculty-member', 'hod', 'hos'].includes(m.role)),
-    coordinators: filteredMembers.filter(m => ['president', 'vice-president', 'coordinator', 'event-coordinator'].includes(m.role)),
-    technical: filteredMembers.filter(m => ['technical-lead', 'developer'].includes(m.role)),
-    others: filteredMembers.filter(m => !['faculty-incharge', 'faculty-member', 'hod', 'hos', 'president', 'vice-president', 'coordinator', 'event-coordinator', 'technical-lead', 'developer'].includes(m.role)),
+    faculty: searchedMembers.filter(m => ['faculty-incharge', 'faculty-member', 'hod', 'hos'].includes(m.role)),
+    coordinators: searchedMembers.filter(m => ['president', 'vice-president', 'coordinator', 'event-coordinator'].includes(m.role)),
+    technical: searchedMembers.filter(m => ['technical-lead', 'developer'].includes(m.role)),
+    others: searchedMembers.filter(m => !['faculty-incharge', 'faculty-member', 'hod', 'hos', 'president', 'vice-president', 'coordinator', 'event-coordinator', 'technical-lead', 'developer'].includes(m.role)),
   };
 
   if (loading) {
@@ -263,17 +269,34 @@ const Members = () => {
       </section>
 
       {/* Role Filter */}
-      <section className="px-4 pb-12">
+      <section className="px-4 pb-8">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-wrap justify-center gap-4">
+          {/* Search Bar */}
+          <div className="max-w-md mx-auto mb-8">
+            <div className="relative">
+              <Search className={`absolute left-4 top-1/2 -translate-y-1/2 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`} size={20} />
+              <input
+                type="text"
+                placeholder="Search members..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className={`w-full pl-12 pr-4 py-3 rounded-xl border font-body transition-all duration-300 ${theme === 'dark'
+                  ? 'bg-gray-900/50 border-gray-700 text-white placeholder:text-gray-500 focus:border-neon-cyan focus:ring-2 focus:ring-neon-cyan/20'
+                  : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                  } focus:outline-none`}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
             {roleFilters.map((filter) => (
               <button
                 key={filter.id}
                 onClick={() => setSelectedRole(filter.id)}
-                className={`px-6 py-3 rounded-xl font-body font-medium transition-all duration-300 ${selectedRole === filter.id
-                  ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
+                className={`px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-body font-medium transition-all duration-300 ${selectedRole === filter.id
+                  ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg'
                   : theme === 'dark'
-                    ? 'glass-effect text-gray-300 hover:text-white'
+                    ? 'glass-effect text-gray-300 hover:text-white hover:bg-gray-800/50'
                     : 'bg-white border border-gray-200 text-gray-700 hover:text-gray-900 shadow-sm hover:shadow-md'
                   }`}
               >

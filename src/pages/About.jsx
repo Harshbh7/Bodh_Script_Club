@@ -4,6 +4,7 @@ import Footer from '../components/Footer';
 import LazyImage from '../components/LazyImage';
 import { aboutAPI } from '../utils/api';
 import { useTheme } from '../context/ThemeContext';
+import { fetchWithCache } from '../utils/cache';
 
 const About = () => {
   const [aboutData, setAboutData] = useState(null);
@@ -17,12 +18,10 @@ const About = () => {
   const fetchAboutData = async () => {
     try {
       console.log('Fetching about data...');
-      const { data } = await aboutAPI.get();
+      const { data } = await fetchWithCache('about-data', () => aboutAPI.get(), 30 * 60 * 1000);
       console.log('About data received:', data);
 
-      // Transform API data to match component structure if needed
       if (data && !data.whoWeAre) {
-        // API returns flat structure, transform it
         const transformedData = {
           whoWeAre: {
             title: 'Who We Are',
@@ -50,7 +49,6 @@ const About = () => {
       }
     } catch (error) {
       console.error('Error fetching about data:', error);
-      // Set demo data as fallback
       setAboutData(demoData);
     } finally {
       setLoading(false);

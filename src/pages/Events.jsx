@@ -6,6 +6,7 @@ import LazyImage from '../components/LazyImage';
 import { eventsAPI } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { fetchWithCache, cache } from '../utils/cache';
 
 const Events = () => {
   const [events, setEvents] = useState([]);
@@ -53,9 +54,12 @@ const Events = () => {
 
   const fetchEvents = async () => {
     try {
-      const { data } = await eventsAPI.getAll();
+      const { data, fromCache } = await fetchWithCache('events-list', () => eventsAPI.getAll(), 10 * 60 * 1000);
 
-      // Ensure data is an array
+      if (fromCache) {
+        console.log('Showing cached events, fetching update in background...');
+      }
+
       if (Array.isArray(data)) {
         setEvents(data);
       } else {
@@ -64,9 +68,14 @@ const Events = () => {
       }
     } catch (error) {
       console.error('Error fetching events:', error);
-      // In production, we want to know if there's an error, but for now we'll set empty array
-      // to avoid breaking the UI. You might want to show an error message state here.
-      setEvents([]);
+      const cachedStr = localStorage.getItem('bsc_cache_events-list');
+      if (cachedStr) {
+        try {
+          const cached = JSON.parse(cachedStr).data;
+          if (Array.isArray(cached)) setEvents(cached);
+        } catch {}
+      }
+      setEvents(prev => prev.length ? prev : []);
     } finally {
       setLoading(false);
     }
@@ -164,6 +173,9 @@ const Events = () => {
       console.log('✅ Registration successful:', response.data);
 
       setRegistrationSuccess(true);
+
+      cache.remove('events-list');
+      cache.remove(`event-${selectedEvent.slug || selectedEvent._id}`);
 
       // Reset form after 2 seconds and close modal
       setTimeout(() => {

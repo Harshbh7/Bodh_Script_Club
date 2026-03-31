@@ -7,6 +7,8 @@ import EventRegistrationForm from '../components/EventRegistrationForm';
 import { eventsAPI } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import DOMPurify from 'dompurify';
+import { fetchWithCache, cache } from '../utils/cache';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -39,7 +41,10 @@ const EventDetail = () => {
 
   useEffect(() => {
     fetchEvent();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  const isRegistrationClosed = event?.registrationDeadline && new Date() > new Date(event.registrationDeadline);
 
   // Auto-play slideshow
   useEffect(() => {
@@ -86,10 +91,20 @@ const EventDetail = () => {
 
   const fetchEvent = async () => {
     try {
-      const { data } = await eventsAPI.getOne(id);
+      const { data, fromCache } = await fetchWithCache(`event-${id}`, () => eventsAPI.getOne(id), 10 * 60 * 1000);
       setEvent(data);
+      if (fromCache) {
+        console.log('Showing cached event, fetching update in background...');
+      }
     } catch (error) {
       console.error('Error fetching event:', error);
+      const cachedStr = localStorage.getItem(`bsc_cache_event-${id}`);
+      if (cachedStr) {
+        try {
+          const cached = JSON.parse(cachedStr).data;
+          setEvent(cached);
+        } catch {}
+      }
     } finally {
       setLoading(false);
     }
@@ -212,6 +227,8 @@ const EventDetail = () => {
       console.log('✅ Registration successful:', response.data);
 
       setRegistrationSuccess(true);
+
+      cache.remove(`event-${event.slug || event._id}`);
 
       setTimeout(() => {
         setShowRegistrationModal(false);
@@ -383,13 +400,23 @@ const EventDetail = () => {
                 </div>
               )}
 
-              {(!event.status || event.status === 'upcoming') && (
+              {(!event.status || event.status === 'upcoming') && !isRegistrationClosed && (
                 <button
                   onClick={handleRegisterClick}
                   className="w-full py-4 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-xl font-body font-semibold text-lg text-white hover:scale-105 transition-all duration-300 shadow-lg"
                 >
                   Register Now
                 </button>
+              )}
+
+              {(!event.status || event.status === 'upcoming') && isRegistrationClosed && (
+                <div className={`p-4 border rounded-xl text-center ${theme === 'dark'
+                  ? 'bg-gray-800/50 border-gray-700'
+                  : 'bg-gray-100 border-gray-300'
+                  }`}>
+                  <p className={`font-body font-semibold ${theme === 'dark' ? 'text-red-400' : 'text-red-600'
+                    }`}>Registrations Closed</p>
+                </div>
               )}
 
               {event.status === 'completed' && (
@@ -411,7 +438,7 @@ const EventDetail = () => {
             <div
               className={`prose max-w-none font-body leading-relaxed ${theme === 'dark' ? 'prose-invert text-gray-300' : 'prose-gray text-gray-700'
                 }`}
-              dangerouslySetInnerHTML={{ __html: event.description }}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(event.description) }}
             />
           </div>
 

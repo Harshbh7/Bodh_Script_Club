@@ -3,9 +3,12 @@ import { gsap } from 'gsap';
 import { Image as ImageIcon, Calendar, Tag, Play, Pause, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Footer from '../components/Footer';
 import LazyImage from '../components/LazyImage';
-import { galleryAPI } from '../utils/api';
+import { imagekitAPI } from '../utils/api';
+import { useTheme } from '../context/ThemeContext';
+import { fetchWithCache } from '../utils/cache';
 
 const Gallery = () => {
+  const { theme } = useTheme();
   const [galleries, setGalleries] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedGallery, setSelectedGallery] = useState(null);
@@ -71,36 +74,60 @@ const Gallery = () => {
 
   const fetchGallery = async () => {
     try {
-      const params = selectedCategory !== 'all' ? { category: selectedCategory } : {};
-      const { data } = await galleryAPI.getAll(params);
-      console.log('Gallery data received:', data);
+      const { data } = await fetchWithCache('gallery-images', () => imagekitAPI.getGallery(), 15 * 60 * 1000);
+      console.log('ImageKit data received:', data);
 
-      const list = Array.isArray(data) ? data : (data?.data ?? data?.gallery ?? []);
-      console.log('Gallery list:', list);
+      if (!data || data.length === 0) {
+        setGalleries(demoGalleries);
+        setLoading(false);
+        return;
+      }
 
-      // Transform data to match component structure
-      const transformedList = list.map(item => {
-        // If images is array of strings, convert to array of objects
-        const images = Array.isArray(item.images)
-          ? item.images.map((img, idx) => {
-            if (typeof img === 'string') {
-              return { url: img, caption: '', order: idx };
-            }
-            return img;
-          })
-          : [];
+      const grouped = {};
+      data.forEach(img => {
+        const date = new Date(img.createdAt);
+        const monthYear = date.toLocaleString('default', { month: 'long', year: 'numeric' });
+        
+        const prefix = img.name.split('_')[0]; 
+        const title = prefix.length > 3 && prefix.length < 20 ? prefix.replace(/-/g, ' ') + ' Memories' : monthYear + ' Gallery';
 
-        return {
-          ...item,
-          images,
-          coverImageIndex: 0 // Always use first image as cover
-        };
+        const key = monthYear + title;
+
+        if (!grouped[key]) {
+          grouped[key] = {
+            _id: key,
+            eventName: title,
+            eventDate: img.createdAt,
+            category: 'event',
+            description: `Images uploaded in ${monthYear}`,
+            coverImageIndex: 0,
+            images: []
+          };
+        }
+        
+        grouped[key].images.push({ 
+          url: img.url, 
+          caption: img.name.replace(/_.*?\./, '.'),
+          order: grouped[key].images.length,
+          createdAt: date
+        });
       });
 
-      console.log('Transformed gallery list:', transformedList);
-      setGalleries(transformedList.length > 0 ? transformedList : demoGalleries);
+      const transformedList = Object.values(grouped).sort((a, b) => new Date(b.eventDate) - new Date(a.eventDate));
+
+      transformedList.forEach(album => {
+        album.images.sort((a, b) => b.createdAt - a.createdAt);
+      });
+
+      console.log('Transformed ImageKit gallery list:', transformedList);
+      
+      const filtered = selectedCategory !== 'all' 
+          ? transformedList.filter(g => g.category.toLowerCase() === selectedCategory.toLowerCase() || selectedCategory === 'all')
+          : transformedList;
+
+      setGalleries(filtered.length > 0 ? filtered : demoGalleries);
     } catch (error) {
-      console.error('Error fetching gallery:', error);
+      console.error('Error fetching ImageKit gallery:', error);
       setGalleries(demoGalleries);
     } finally {
       setLoading(false);
@@ -225,7 +252,7 @@ const Gallery = () => {
                 GALLERY
               </h1>
             </div>
-            <p className="text-xl font-body text-gray-300 max-w-2xl mx-auto">
+            <p className={`text-xl font-body max-w-2xl mx-auto ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
               Capturing moments of innovation, collaboration, and growth
             </p>
           </div>
@@ -236,9 +263,12 @@ const Gallery = () => {
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-6 py-3 rounded-xl font-body font-medium transition-all duration-300 ${selectedCategory === cat.id
+                className={`px-6 py-3 rounded-xl font-body font-medium transition-all duration-300 shadow-sm ${
+                  selectedCategory === cat.id
                     ? 'bg-gradient-to-r from-neon-blue to-neon-purple text-white'
-                    : 'glass-effect text-gray-300 hover:text-white'
+                    : theme === 'dark'
+                      ? 'glass-effect text-gray-300 hover:text-white'
+                      : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100 font-semibold'
                   }`}
               >
                 {cat.label}
@@ -313,9 +343,9 @@ const Gallery = () => {
               })
             ) : (
               <div className="col-span-full text-center py-20">
-                <ImageIcon size={64} className="mx-auto text-gray-600 mb-4" />
-                <p className="text-xl text-gray-400 font-body">No gallery items found</p>
-                <p className="text-sm text-gray-500 font-body mt-2">Create gallery items in the Admin Panel</p>
+                <ImageIcon size={64} className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} />
+                <p className={`text-xl font-body ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>No albums found</p>
+                <p className={`text-sm font-body mt-2 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Upload pictures to ImageKit /gallery to see them here.</p>
               </div>
             )}
           </div>
@@ -360,7 +390,7 @@ const Gallery = () => {
             </div>
 
             <div className="text-right">
-              <h2 className="text-lg md:text-xl font-heading font-bold gradient-text">
+              <h2 className="text-lg md:text-xl font-heading font-bold text-white">
                 {selectedGallery.eventName}
               </h2>
               <p className="text-sm text-gray-400 font-body mt-1">

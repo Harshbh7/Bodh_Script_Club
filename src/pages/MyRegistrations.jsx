@@ -4,6 +4,12 @@ import { Calendar, MapPin, Clock, CheckCircle, AlertCircle, Loader } from 'lucid
 import Footer from '../components/Footer';
 import { eventsAPI } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
+import { fetchWithCache } from '../utils/cache';
+
+const normalizeList = (data) =>
+  Array.isArray(data)
+    ? data
+    : (Array.isArray(data?.registrations) ? data.registrations : Array.isArray(data?.data) ? data.data : []);
 
 const MyRegistrations = () => {
   const [registrations, setRegistrations] = useState([]);
@@ -23,19 +29,25 @@ const MyRegistrations = () => {
 
   const fetchMyRegistrations = async () => {
     try {
-      console.log('Fetching my registrations...');
-      const { data } = await eventsAPI.getMyRegistrations();
-      console.log('Registrations received:', data);
-      // API may return array directly or { registrations: [] } or { data: [] } - always normalize to array
-      const list = Array.isArray(data)
-        ? data
-        : (Array.isArray(data?.registrations) ? data.registrations : Array.isArray(data?.data) ? data.data : []);
+      setLoading(true);
+      const { data, fromCache } = await fetchWithCache('my-registrations', () => eventsAPI.getMyRegistrations(), 10 * 60 * 1000);
+      const list = normalizeList(data);
       setRegistrations(list);
+      if (fromCache) {
+        console.log('Showing cached registrations, fetching update in background...');
+      }
+      setError('');
     } catch (err) {
       console.error('Error fetching registrations:', err);
-      const errorMsg = err.response?.data?.message || err.message || 'Failed to load registrations';
-      setError(errorMsg);
-      setRegistrations([]);
+      const cached = normalizeList(JSON.parse(localStorage.getItem('bsc_cache_my-registrations') || '{}')?.data || []);
+      if (cached.length > 0) {
+        setRegistrations(cached);
+        setError('Showing cached data. Network error.');
+      } else {
+        const errorMsg = err.response?.data?.message || err.message || 'Failed to load registrations';
+        setError(errorMsg);
+        setRegistrations([]);
+      }
     } finally {
       setLoading(false);
     }
