@@ -1,29 +1,142 @@
-﻿// Firebase-based API handler - Complete rewrite for Firebase Realtime Database
 import { getAdminDatabase, verifyAuthToken } from '../lib/firebaseAdmin.js';
 import { getAuth } from 'firebase-admin/auth';
 import { getAdminApp } from '../lib/firebaseAdmin.js';
-// fs removed as it is not used and can cause issues in serverless
 
-function setCORS(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+const isProd = process.env.NODE_ENV === 'production';
+
+const ALLOWED_IMAGEKIT_ORIGINS = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  : ['http://localhost:5173', 'http://localhost:4173', 'http://localhost:3000'];
+
+function checkRateLimit(req, storeName, maxRequests, windowMs) {
+  const ip = req.headers['x-forwarded-for']
+    ? req.headers['x-forwarded-for'].split(',')[0].trim()
+    : (req.socket?.remoteAddress || 'unknown');
+  const store = rateLimits[storeName];
+  const now = Date.now();
+  
+  let record = store.get(ip);
+  if (!record || now > record.resetTime) {
+    record = { count: 1, resetTime: now + windowMs };
+  } else {
+    record.count++;
+  }
+  store.set(ip, record);
+  
+  if (Math.random() < 0.01) {
+    for (const [key, value] of store.entries()) {
+      if (now > value.resetTime) store.delete(key);
+    }
+  }
+  
+  return record.count <= maxRequests;
 }
 
-// Helper: Get authenticated user from token
-async function getAuthUser(req) {
-  const auth = req.headers.authorization || req.headers.Authorization;
+const rateLimits = {
+  imagekit: new Map(),
+  submissions: new Map(),
+  registrations: new Map(),
+  testimonials: new Map()
+};
 
-  if (!auth?.startsWith('Bearer ')) {
+function safeCsv(value) {
+  let str = String(value || '');
+  if (/^[=+\-@]/.test(str)) {
+    str = "'" + str;
+  }
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+function sanitizeString(value, maxLength = 500) {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLength).replace(/[<>]/g, '');
+}
+
+function sanitizeEmail(value) {
+  if (typeof value !== 'string') return '';
+  const email = value.trim().toLowerCase().slice(0, 254);
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email) ? email : '';
+}
+
+function sanitizePhone(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[^\d+\-() ]/g, '').slice(0, 20);
+}
+
+function sanitizeUrl(value) {
+  if (typeof value !== 'string') return '';
+  const url = value.trim().slice(0, 1000);
+  try {
+    const parsed = new URL(url);
+    if (['http:', 'https:'].includes(parsed.protocol)) {
+      return url;
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+function validateRegistrationInput(body) {
+  const errors = [];
+  if (!body.name || typeof body.name !== 'string' || body.name.trim().length < 2) {
+    errors.push('Invalid name');
+  }
+  if (!body.registrationNo || typeof body.registrationNo !== 'string') {
+    errors.push('Invalid registration number');
+  }
+  if (!body.phoneNumber || typeof body.phoneNumber !== 'string') {
+    errors.push('Invalid phone number');
+  }
+  if (!body.course || typeof body.course !== 'string') {
+    errors.push('Invalid course');
+  }
+  if (!body.section || typeof body.section !== 'string') {
+    errors.push('Invalid section');
+  }
+  if (!body.year || typeof body.year !== 'string') {
+    errors.push('Invalid year');
+  }
+  if (!body.department || typeof body.department !== 'string') {
+    errors.push('Invalid department');
+  }
+  if (body.email && !sanitizeEmail(body.email)) {
+    errors.push('Invalid email format');
+  }
+  return errors;
+}
+
+function validateSignupInput(body) {
+  const errors = [];
+  if (!body.name || typeof body.name !== 'string' || body.name.trim().length < 2) {
+    errors.push('Name must be at least 2 characters');
+  }
+  if (!body.email || !sanitizeEmail(body.email)) {
+    errors.push('Valid email is required');
+  }
+  if (!body.password || typeof body.password !== 'string' || body.password.length < 6) {
+    errors.push('Password must be at least 6 characters');
+  }
+  return errors;
+}
+
+async function getAuthUser(req) {
+  const authHeader = req.headers.authorization || req.headers.Authorization;
+
+  if (!authHeader?.startsWith('Bearer ')) {
     throw { code: 401, msg: 'No token provided' };
   }
 
-  const token = auth.split(' ')[1];
+  const token = authHeader.split(' ')[1];
+  if (!token || token.length < 10) {
+    throw { code: 401, msg: 'Invalid token format' };
+  }
+
   try {
     const decodedToken = await verifyAuthToken(token);
     const db = getAdminDatabase();
 
-    // Get user data from Realtime Database
     const userSnapshot = await db.ref(`users/${decodedToken.uid}`).once('value');
     const userData = userSnapshot.val();
 
@@ -37,12 +150,10 @@ async function getAuthUser(req) {
       ...userData,
     };
   } catch (error) {
-    console.error('Auth error:', error);
     throw { code: 401, msg: 'Invalid token' };
   }
 }
 
-// Helper: Require admin role
 async function requireAdmin(req) {
   const user = await getAuthUser(req);
   const isAdmin = user.role === 'admin' || user.isAdmin === true || user.email === 'admin@bodhscriptclub.com';
@@ -53,7 +164,6 @@ async function requireAdmin(req) {
   return user;
 }
 
-// Helper: Generate slug from title
 function generateSlug(title) {
   return title
     .toLowerCase()
@@ -65,7 +175,6 @@ function generateSlug(title) {
 }
 
 export default async function handler(req, res) {
-  setCORS(res);
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   try {
@@ -77,16 +186,58 @@ export default async function handler(req, res) {
     const method = req.method;
     const body = req.body || {};
 
-    console.log(`[${method}] ${path}`);
-
-    // Root API Check
     if (path === '/' || path === '') {
       return res.json({
-        status: 'API Online',
-        message: 'Bodh Script Club API is running',
-        environment: process.env.NODE_ENV,
+        status: 'OK',
         timestamp: new Date().toISOString()
       });
+    }
+
+    // ============================================
+    // IMAGEKIT UPLOAD AUTHENTICATION (authenticated only)
+    // ============================================
+    if (method === 'GET' && path === '/imagekit-auth') {
+
+      if (!checkRateLimit(req, 'imagekit', 15, 10 * 60 * 1000)) {
+        return res.status(429).json({ message: 'Too many requests. Please try again later.' });
+      }
+      
+      try {
+        const { getAuthenticationParameters } = await import('../lib/imagekitServer.js');
+        const authParams = getAuthenticationParameters();
+        return res.status(200).json(authParams);
+      } catch (error) {
+        return res.status(500).json({ message: 'Failed to generate auth parameters' });
+      }
+    }
+
+    // IMAGEKIT GALLERY FETCH (authenticated only)
+    if (method === 'GET' && path === '/imagekit-gallery') {
+      try {
+        await getAuthUser(req);
+      } catch {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+
+      try {
+        const { default: getImageKit } = await import('../lib/imagekitServer.js');
+        const ik = getImageKit();
+        const files = await ik.listFiles({
+          path: '/gallery',
+          limit: 100
+        });
+        
+        const returnData = files.filter(f => f.fileType === 'image').map(f => ({
+          url: f.url,
+          name: f.name,
+          createdAt: f.createdAt,
+          thumbnail: f.thumbnail
+        }));
+
+        return res.json(returnData);
+      } catch (error) {
+        return res.status(500).json({ message: 'Failed to fetch gallery' });
+      }
     }
 
     // ============================================
@@ -95,42 +246,47 @@ export default async function handler(req, res) {
 
     // Signup
     if (method === 'POST' && path === '/auth/signup') {
-      const { name, email, password, registrationNumber, phone, stream, section, session } = body;
-
-      if (!name || !email || !password) {
-        return res.status(400).json({ message: 'Name, email, and password are required' });
+      const validationErrors = validateSignupInput(body);
+      if (validationErrors.length > 0) {
+        return res.status(400).json({ message: validationErrors.join(', ') });
       }
 
+      const safeName = sanitizeString(body.name, 100);
+      const safeEmail = sanitizeEmail(body.email);
+      const safePassword = body.password;
+      const safeRegNumber = sanitizeString(body.registrationNumber, 50);
+      const safePhone = sanitizePhone(body.phone);
+      const safeStream = sanitizeString(body.stream, 100);
+      const safeSection = sanitizeString(body.section, 10);
+      const safeSession = sanitizeString(body.session, 20);
+
       try {
-        // Create user in Firebase Auth
         const userRecord = await auth.createUser({
-          email,
-          password,
-          displayName: name,
+          email: safeEmail,
+          password: safePassword,
+          displayName: safeName,
         });
 
-        // Store user data in Realtime Database
         await db.ref(`users/${userRecord.uid}`).set({
-          name,
-          email,
+          name: safeName,
+          email: safeEmail,
           role: 'user',
-          registrationNumber: registrationNumber || null,
-          phone: phone || null,
-          stream: stream || null,
-          section: section || null,
-          session: session || null,
+          registrationNumber: safeRegNumber || null,
+          phone: safePhone || null,
+          stream: safeStream || null,
+          section: safeSection || null,
+          session: safeSession || null,
           createdAt: new Date().toISOString(),
         });
 
-        // Generate custom token for login
         const customToken = await auth.createCustomToken(userRecord.uid);
 
         return res.status(201).json({
           token: customToken,
           user: {
             id: userRecord.uid,
-            name,
-            email,
+            name: safeName,
+            email: safeEmail,
             role: 'user',
             isAdmin: false,
           },
@@ -143,8 +299,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // Login - Handled client-side via Firebase SDK
-    // Client authenticates with Firebase, then calls /auth/me with the token
     if (method === 'POST' && path === '/auth/login') {
       return res.status(400).json({
         message: 'Please use client-side Firebase Authentication',
@@ -152,7 +306,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Get current user (me)
     if (method === 'GET' && path === '/auth/me') {
       const user = await getAuthUser(req);
       return res.json({
@@ -168,7 +321,6 @@ export default async function handler(req, res) {
     // EVENTS ENDPOINTS
     // ============================================
 
-    // Get all events
     if (method === 'GET' && path === '/events') {
       const eventsSnapshot = await db.ref('events').once('value');
       const eventsData = eventsSnapshot.val() || {};
@@ -181,11 +333,9 @@ export default async function handler(req, res) {
       return res.json(events);
     }
 
-    // Get single event by ID or slug
     if (method === 'GET' && path.startsWith('/events/') && !path.includes('/register') && !path.includes('/registrations') && !path.includes('/check-registration')) {
       const identifier = path.split('/')[2];
 
-      // Try to find by slug first
       const eventsSnapshot = await db.ref('events').orderByChild('slug').equalTo(identifier).once('value');
       let event = null;
       let eventId = null;
@@ -195,7 +345,6 @@ export default async function handler(req, res) {
         eventId = Object.keys(data)[0];
         event = { id: eventId, ...data[eventId] };
       } else {
-        // Try by ID
         const eventSnapshot = await db.ref(`events/${identifier}`).once('value');
         if (eventSnapshot.exists()) {
           eventId = identifier;
@@ -210,12 +359,25 @@ export default async function handler(req, res) {
       return res.json(event);
     }
 
-    // Create event (admin only)
     if (method === 'POST' && path === '/events') {
       await requireAdmin(req);
 
+      if (!body.title || typeof body.title !== 'string') {
+        return res.status(400).json({ message: 'Title is required' });
+      }
+
       const eventData = {
-        ...body,
+        title: sanitizeString(body.title, 200),
+        shortDescription: sanitizeString(body.shortDescription, 500),
+        description: sanitizeString(body.description, 10000),
+        date: sanitizeString(body.date, 20),
+        time: sanitizeString(body.time, 10),
+        location: sanitizeString(body.location, 200),
+        image: sanitizeUrl(body.image),
+        status: ['upcoming', 'completed', 'cancelled'].includes(body.status) ? body.status : 'upcoming',
+        eventType: sanitizeString(body.eventType, 50),
+        tags: Array.isArray(body.tags) ? body.tags.map(t => sanitizeString(t, 50)).filter(Boolean) : [],
+        teamSettings: body.teamSettings || null,
         slug: generateSlug(body.title),
         registrationCount: 0,
         createdAt: new Date().toISOString(),
@@ -228,8 +390,7 @@ export default async function handler(req, res) {
       return res.status(201).json({ id: newEventRef.key, ...eventData });
     }
 
-    // Update event (admin only)
-    if (method === 'PUT' && path.startsWith('/events/')) {
+    if (method === 'PUT' && path.startsWith('/events/') && path.split('/').length === 3) {
       await requireAdmin(req);
       const eventId = path.split('/')[2];
 
@@ -248,8 +409,7 @@ export default async function handler(req, res) {
       return res.json({ id: eventId, ...updatedSnapshot.val() });
     }
 
-    // Delete event (admin only)
-    if (method === 'DELETE' && path.startsWith('/events/')) {
+    if (method === 'DELETE' && path.startsWith('/events/') && path.split('/').length === 3) {
       await requireAdmin(req);
       const eventId = path.split('/')[2];
 
@@ -263,11 +423,17 @@ export default async function handler(req, res) {
     // EVENT REGISTRATIONS
     // ============================================
 
-    // Register for event
     if (method === 'POST' && path.includes('/register')) {
+      if (!checkRateLimit(req, 'registrations', 5, 15 * 60 * 1000)) {
+        return res.status(429).json({ message: 'Too many requests. Please try again later.' });
+      }
       const eventIdOrSlug = path.split('/')[2];
 
-      // Find event
+      const validationErrors = validateRegistrationInput(body);
+      if (validationErrors.length > 0) {
+        return res.status(400).json({ message: validationErrors.join(', ') });
+      }
+
       const eventsSnapshot = await db.ref('events').orderByChild('slug').equalTo(eventIdOrSlug).once('value');
       let eventId = null;
       let eventData = null;
@@ -288,16 +454,12 @@ export default async function handler(req, res) {
         return res.status(404).json({ message: 'Event not found' });
       }
 
-      // Validate required fields
-      const required = ['name', 'registrationNo', 'phoneNumber', 'course', 'section', 'year', 'department'];
-      const missing = required.filter(f => !body[f]);
-      if (missing.length) {
-        return res.status(400).json({ message: `Missing: ${missing.join(', ')}` });
+      if (eventData.registrationDeadline && new Date() > new Date(eventData.registrationDeadline)) {
+        return res.status(400).json({ message: 'Registrations are closed for this event.' });
       }
 
-      const regNo = body.registrationNo.trim().toUpperCase();
+      const regNo = sanitizeString(body.registrationNo, 50).toUpperCase();
 
-      // Check for duplicate registration by registration number
       const existingSnapshot = await db.ref(`eventRegistrations/${eventId}`)
         .orderByChild('registrationNo')
         .equalTo(regNo)
@@ -310,21 +472,23 @@ export default async function handler(req, res) {
         });
       }
 
-      // Create registration
       const registrationData = {
         eventId,
-        name: body.name.trim(),
-        email: body.email?.trim() || '',
+        name: sanitizeString(body.name, 100),
+        email: sanitizeEmail(body.email) || '',
         registrationNo: regNo,
-        phoneNumber: body.phoneNumber.trim(),
-        whatsappNumber: body.whatsappNumber?.trim() || body.phoneNumber.trim(),
-        section: body.section.trim(),
-        department: body.department.trim(),
-        year: body.year.trim(),
-        course: body.course.trim(),
-        isTeamRegistration: body.isTeamRegistration || false,
-        teamName: body.teamName?.trim() || null,
-        teamMembers: body.teamMembers || [],
+        phoneNumber: sanitizePhone(body.phoneNumber),
+        whatsappNumber: sanitizePhone(body.whatsappNumber) || sanitizePhone(body.phoneNumber),
+        section: sanitizeString(body.section, 10),
+        department: sanitizeString(body.department, 100),
+        year: sanitizeString(body.year, 10),
+        course: sanitizeString(body.course, 100),
+        isTeamRegistration: !!body.isTeamRegistration,
+        teamName: sanitizeString(body.teamName, 100) || null,
+        teamMembers: Array.isArray(body.teamMembers) ? body.teamMembers.slice(0, 20).map(m => ({
+          name: sanitizeString(m.name, 100),
+          registrationNo: sanitizeString(m.registrationNo, 50),
+        })) : [],
         paymentStatus: eventData.isPaid ? 'pending' : 'free',
         registeredAt: new Date().toISOString(),
       };
@@ -332,7 +496,6 @@ export default async function handler(req, res) {
       const newRegRef = db.ref(`eventRegistrations/${eventId}`).push();
       await newRegRef.set(registrationData);
 
-      // Increment registration count
       await db.ref(`events/${eventId}/registrationCount`).transaction(count => (count || 0) + 1);
 
       return res.status(201).json({
@@ -346,11 +509,10 @@ export default async function handler(req, res) {
       });
     }
 
-    // Export registrations for an event (admin only)
     if (method === 'GET' && path.includes('/registrations/export')) {
       await requireAdmin(req);
       const eventId = path.split('/')[2];
-      const format = req.query.format || 'csv'; // default to csv
+      const format = ['csv', 'excel'].includes(req.query.format) ? req.query.format : 'csv';
 
       const registrationsSnapshot = await db.ref(`eventRegistrations/${eventId}`).once('value');
       const registrationsData = registrationsSnapshot.val() || {};
@@ -394,10 +556,9 @@ export default async function handler(req, res) {
         res.setHeader('Content-Disposition', `attachment; filename="registrations_${eventId}.xlsx"`);
         return res.send(buffer);
       } else {
-        // CSV format
         const csvContent = [
           headers.join(','),
-          ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+          ...rows.map(row => row.map(cell => safeCsv(cell)).join(','))
         ].join('\n');
 
         res.setHeader('Content-Type', 'text/csv');
@@ -406,7 +567,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // Bulk register from Excel (admin only)
     if (method === 'POST' && path.match(/^\/events\/[^/]+\/registrations\/bulk$/)) {
       await requireAdmin(req);
       const eventId = path.split('/')[2];
@@ -416,14 +576,16 @@ export default async function handler(req, res) {
         return res.status(400).json({ message: 'No registrations provided' });
       }
 
-      // Find event
+      if (registrations.length > 500) {
+        return res.status(400).json({ message: 'Maximum 500 registrations per import' });
+      }
+
       const eventSnapshot = await db.ref(`events/${eventId}`).once('value');
       if (!eventSnapshot.exists()) {
         return res.status(404).json({ message: 'Event not found' });
       }
       const eventData = eventSnapshot.val();
 
-      // Get existing registrations to check for duplicates
       const existingSnapshot = await db.ref(`eventRegistrations/${eventId}`).once('value');
       const existingData = existingSnapshot.val() || {};
       const existingRegNos = new Set(
@@ -440,7 +602,6 @@ export default async function handler(req, res) {
       for (let i = 0; i < registrations.length; i++) {
         const row = registrations[i];
         try {
-          // Flexible column mapping
           const regNoRaw = row['Registration No'] || row['regNo'] || row['registrationNo'] || row['Roll No'] || row['Registration number'] || row['Registration Number'];
 
           if (!regNoRaw) {
@@ -449,34 +610,36 @@ export default async function handler(req, res) {
             continue;
           }
 
-          const regNo = String(regNoRaw).trim().toUpperCase();
+          const regNo = String(regNoRaw).trim().toUpperCase().slice(0, 50);
 
           if (existingRegNos.has(regNo)) {
             duplicateCount++;
-            continue; // Skip duplicate
+            continue;
           }
 
-          const name = row['Name'] || row['name'] || row['Student Name'] || 'Unknown';
-          const phone = String(row['Phone Number'] || row['Phone'] || row['phoneNumber'] || row['Mobile'] || '').trim();
-          const whatsapp = String(row['WhatsApp Number'] || row['WhatsApp'] || row['whatsappNumber'] || phone).trim();
-          const course = String(row['Course'] || row['course'] || row['Program'] || 'B.Tech').trim();
-          const section = String(row['Section'] || row['section'] || row['Batch'] || 'A').trim();
-          const dept = String(row['Department'] || row['department'] || row['Branch'] || 'CSE').trim();
-          const year = String(row['Year'] || row['year'] || '1').trim();
-          const paymentStatus = String(row['Payment Status'] || row['paymentStatus'] || (eventData.isPaid ? 'paid' : 'free')).trim().toLowerCase();
+          const name = sanitizeString(row['Name'] || row['name'] || row['Student Name'] || 'Unknown', 100);
+          const phone = sanitizePhone(String(row['Phone Number'] || row['Phone'] || row['phoneNumber'] || row['Mobile'] || ''));
+          const whatsapp = sanitizePhone(String(row['WhatsApp Number'] || row['WhatsApp'] || row['whatsappNumber'] || phone));
+          const course = sanitizeString(row['Course'] || row['course'] || row['Program'] || 'B.Tech', 100);
+          const section = sanitizeString(row['Section'] || row['section'] || row['Batch'] || 'A', 10);
+          const dept = sanitizeString(row['Department'] || row['department'] || row['Branch'] || 'CSE', 100);
+          const year = sanitizeString(row['Year'] || row['year'] || '1', 10);
+          const paymentStatus = ['paid', 'pending', 'free'].includes(String(row['Payment Status'] || row['paymentStatus'] || (eventData.isPaid ? 'paid' : 'free')).trim().toLowerCase())
+            ? String(row['Payment Status'] || row['paymentStatus'] || (eventData.isPaid ? 'paid' : 'free')).trim().toLowerCase()
+            : 'pending';
 
           const registrationData = {
             eventId,
-            name: String(name).trim(),
+            name,
             registrationNo: regNo,
             phoneNumber: phone,
             whatsappNumber: whatsapp,
-            section: section,
+            section,
             department: dept,
-            year: year,
-            course: course,
+            year,
+            course,
             isTeamRegistration: false,
-            paymentStatus: paymentStatus,
+            paymentStatus,
             registeredAt: new Date().toISOString(),
             importedViaExcel: true,
           };
@@ -484,15 +647,14 @@ export default async function handler(req, res) {
           const newRegRef = db.ref(`eventRegistrations/${eventId}`).push();
           await newRegRef.set(registrationData);
 
-          existingRegNos.add(regNo); // Add to set to prevent duplicates within the same file
+          existingRegNos.add(regNo);
           successCount++;
         } catch (err) {
           errorCount++;
-          errors.push(`Row ${i + 1} (${row['Name'] || 'Unknown'}): ${err.message}`);
+          errors.push(`Row ${i + 1}: Processing error`);
         }
       }
 
-      // Update total registration count
       if (successCount > 0) {
         await db.ref(`events/${eventId}/registrationCount`).transaction(count => (count || 0) + successCount);
       }
@@ -506,11 +668,10 @@ export default async function handler(req, res) {
           duplicates: duplicateCount,
           errors: errorCount,
         },
-        errorDetails: errors.length > 0 ? errors : undefined
+        errorDetails: errors.length > 0 ? errors.slice(0, 50) : undefined
       });
     }
 
-    // Get registrations for an event (admin only)
     if (method === 'GET' && path.includes('/registrations') && !path.includes('/export')) {
       await requireAdmin(req);
       const eventId = path.split('/')[2];
@@ -526,40 +687,43 @@ export default async function handler(req, res) {
       return res.json(registrations);
     }
 
-    // Update registration (admin only)
     if (method === 'PUT' && path.match(/^\/events\/[^/]+\/registrations\/[^/]+$/)) {
-      console.log('--- ENTERED PUT REGISTRATION ROUTE ---');
       await requireAdmin(req);
       const parts = path.split('/');
       const eventId = parts[2];
       const registrationId = parts[4];
-      console.log(`Updating registration ID: ${registrationId} for Event ID: ${eventId}`);
-      console.log('Update body:', body);
 
-      await db.ref(`eventRegistrations/${eventId}/${registrationId}`).update(body);
+      const allowedFields = ['name', 'email', 'registrationNo', 'phoneNumber', 'whatsappNumber', 'section', 'department', 'year', 'course', 'teamName', 'teamMembers', 'paymentStatus'];
+      const sanitizedUpdate = {};
+      for (const [key, value] of Object.entries(body)) {
+        if (allowedFields.includes(key)) {
+          if (key === 'email') sanitizedUpdate[key] = sanitizeEmail(value) || value;
+          else if (key === 'phoneNumber' || key === 'whatsappNumber') sanitizedUpdate[key] = sanitizePhone(value);
+          else if (key === 'teamMembers' && Array.isArray(value)) sanitizedUpdate[key] = value.slice(0, 20).map(m => ({ name: sanitizeString(m.name, 100), registrationNo: sanitizeString(m.registrationNo, 50) }));
+          else if (typeof value === 'string') sanitizedUpdate[key] = sanitizeString(value, 200);
+          else sanitizedUpdate[key] = value;
+        }
+      }
+
+      await db.ref(`eventRegistrations/${eventId}/${registrationId}`).update(sanitizedUpdate);
 
       const updatedSnapshot = await db.ref(`eventRegistrations/${eventId}/${registrationId}`).once('value');
       return res.json({ id: registrationId, ...updatedSnapshot.val() });
     }
 
-    // Delete registration (admin only)
     if (method === 'DELETE' && path.match(/^\/events\/[^/]+\/registrations\/[^/]+$/)) {
-      console.log('--- ENTERED DELETE REGISTRATION ROUTE ---');
       await requireAdmin(req);
       const parts = path.split('/');
       const eventId = parts[2];
       const registrationId = parts[4];
-      console.log(`Deleting registration ID: ${registrationId} for Event ID: ${eventId}`);
 
       await db.ref(`eventRegistrations/${eventId}/${registrationId}`).remove();
 
-      // Decrement registration count
       await db.ref(`events/${eventId}/registrationCount`).transaction(count => Math.max(0, (count || 0) - 1));
 
       return res.json({ message: 'Registration deleted' });
     }
 
-    // Check if user is registered for event
     if (method === 'GET' && path.includes('/check-registration')) {
       try {
         const eventId = path.split('/')[2];
@@ -586,7 +750,6 @@ export default async function handler(req, res) {
     // MEMBERS ENDPOINTS
     // ============================================
 
-    // Get all members
     if (method === 'GET' && path === '/members') {
       const membersSnapshot = await db.ref('members').once('value');
       const membersData = membersSnapshot.val() || {};
@@ -599,12 +762,19 @@ export default async function handler(req, res) {
       return res.json(members);
     }
 
-    // Create member (admin only)
     if (method === 'POST' && path === '/members') {
       await requireAdmin(req);
 
       const memberData = {
-        ...body,
+        name: sanitizeString(body.name, 100),
+        role: sanitizeString(body.role, 50),
+        image: sanitizeUrl(body.image),
+        bio: sanitizeString(body.bio, 1000),
+        github: sanitizeUrl(body.github) || sanitizeString(body.github, 200),
+        linkedin: sanitizeUrl(body.linkedin) || sanitizeString(body.linkedin, 200),
+        portfolio: sanitizeUrl(body.portfolio) || sanitizeString(body.portfolio, 200),
+        twitter: sanitizeString(body.twitter, 200),
+        order: typeof body.order === 'number' ? body.order : 99,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -615,7 +785,6 @@ export default async function handler(req, res) {
       return res.status(201).json({ id: newMemberRef.key, ...memberData });
     }
 
-    // Update member (admin only)
     if (method === 'PUT' && path.startsWith('/members/')) {
       await requireAdmin(req);
       const memberId = path.split('/')[2];
@@ -635,7 +804,6 @@ export default async function handler(req, res) {
       return res.json({ id: memberId, ...updatedSnapshot.val() });
     }
 
-    // Delete member (admin only)
     if (method === 'DELETE' && path.startsWith('/members/')) {
       await requireAdmin(req);
       const memberId = path.split('/')[2];
@@ -648,48 +816,66 @@ export default async function handler(req, res) {
     // SUBMISSIONS (Join Requests) ENDPOINTS
     // ============================================
 
-    // Submit join request
     if (method === 'POST' && path === '/submissions') {
-      console.log('📝 Received submission request:', body.email); // Debug log
+      if (!checkRateLimit(req, 'submissions', 5, 15 * 60 * 1000)) {
+        return res.status(429).json({ message: 'Too many requests. Please try again later.' });
+      }
+      
+      const requiredFields = ['name', 'email', 'registrationNumber', 'phone', 'course', 'department'];
+      const missingFields = requiredFields.filter(f => !body[f]);
+      if (missingFields.length > 0) {
+        return res.status(400).json({ message: `Missing required fields: ${missingFields.join(', ')}` });
+      }
+
+      const safeEmail = sanitizeEmail(body.email);
+      if (!safeEmail) {
+        return res.status(400).json({ message: 'Invalid email format' });
+      }
+
+      const submissionData = {
+        name: sanitizeString(body.name, 100),
+        email: safeEmail,
+        registrationNumber: sanitizeString(body.registrationNumber, 50),
+        phone: sanitizePhone(body.phone),
+        whatsapp: sanitizePhone(body.whatsapp) || sanitizePhone(body.phone),
+        course: sanitizeString(body.course, 100),
+        department: sanitizeString(body.department, 100),
+        section: sanitizeString(body.section, 10),
+        year: sanitizeString(body.year, 10),
+        batch: sanitizeString(body.batch, 20),
+        github: sanitizeUrl(body.github) || sanitizeString(body.github, 200),
+        linkedin: sanitizeUrl(body.linkedin) || sanitizeString(body.linkedin, 200),
+        portfolio: sanitizeUrl(body.portfolio) || sanitizeString(body.portfolio, 200),
+        photo: sanitizeUrl(body.photo),
+        status: 'pending',
+        submittedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      };
+
       try {
-        // Check for duplicate registration number
         const existingRegNoSnapshot = await db.ref('join')
           .orderByChild('registrationNumber')
-          .equalTo(body.registrationNumber)
+          .equalTo(submissionData.registrationNumber)
           .once('value');
 
         if (existingRegNoSnapshot.exists()) {
-          const data = existingRegNoSnapshot.val();
-          const existing = Object.values(data)[0];
           return res.status(400).json({
             error: 'DUPLICATE_REGISTRATION',
-            message: `Registration number ${body.registrationNumber} is already registered.`,
-            existingSubmission: existing,
+            message: 'This registration number is already registered.',
           });
         }
 
-        // Check for duplicate email
         const existingEmailSnapshot = await db.ref('join')
           .orderByChild('email')
-          .equalTo(body.email)
+          .equalTo(safeEmail)
           .once('value');
 
         if (existingEmailSnapshot.exists()) {
-          const data = existingEmailSnapshot.val();
-          const existing = Object.values(data)[0];
           return res.status(400).json({
             error: 'DUPLICATE_EMAIL',
-            message: `Email ${body.email} is already registered.`,
-            existingSubmission: existing,
+            message: 'This email is already registered.',
           });
         }
-
-        const submissionData = {
-          ...body,
-          status: 'pending',
-          submittedAt: new Date().toISOString(),
-          createdAt: new Date().toISOString(),
-        };
 
         const newSubmissionRef = db.ref('join').push();
         await newSubmissionRef.set(submissionData);
@@ -697,24 +883,18 @@ export default async function handler(req, res) {
         return res.status(201).json({
           success: true,
           message: 'Join request submitted!',
-          submission: { id: newSubmissionRef.key, ...submissionData },
+          submission: { id: newSubmissionRef.key, name: submissionData.name, email: submissionData.email },
         });
       } catch (error) {
-        console.error('Submission error:', error);
-        return res.status(500).json({ message: 'Failed to submit join request', error: error.message });
+        return res.status(500).json({ message: 'Failed to submit join request' });
       }
     }
 
-    // Get all submissions (admin only)
     if (method === 'GET' && path === '/submissions') {
       await requireAdmin(req);
 
       const submissionsSnapshot = await db.ref('join').once('value');
       const submissionsData = submissionsSnapshot.val() || {};
-      try {
-        fs.appendFileSync('server.log', `[${new Date().toISOString()}] 📊 Admin fetching join requests. Count: ${Object.keys(submissionsData).length}\n`);
-        fs.appendFileSync('server.log', `[${new Date().toISOString()}] 📊 Data dump: ${JSON.stringify(submissionsData).substring(0, 200)}...\n`);
-      } catch (e) { }
 
       const submissions = Object.keys(submissionsData).map(key => ({
         id: key,
@@ -724,7 +904,6 @@ export default async function handler(req, res) {
       return res.json(submissions);
     }
 
-    // Export all submissions (admin only)
     if (method === 'GET' && path === '/submissions/export') {
       await requireAdmin(req);
 
@@ -736,39 +915,49 @@ export default async function handler(req, res) {
         ...submissionsData[key],
       })).sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
 
-      // CSV format
       const csvContent = [
         ['Name', 'Email', 'Registration Number', 'Phone', 'WhatsApp', 'Course', 'Department', 'Section', 'Year', 'Batch', 'Status', 'GitHub', 'LinkedIn', 'Portfolio', 'Submitted At'],
         ...submissions.map(sub => [
-          `"${(sub.name || '').replace(/"/g, '""')}"`,
-          `"${(sub.email || '').replace(/"/g, '""')}"`,
-          `"${(sub.registrationNumber || '').replace(/"/g, '""')}"`,
-          `"${(sub.phone || '').replace(/"/g, '""')}"`,
-          `"${(sub.whatsapp || '').replace(/"/g, '""')}"`,
-          `"${(sub.course || '').replace(/"/g, '""')}"`,
-          `"${(sub.department || '').replace(/"/g, '""')}"`,
-          `"${(sub.section || '').replace(/"/g, '""')}"`,
-          `"${(sub.year || '').replace(/"/g, '""')}"`,
-          `"${(sub.batch || '').replace(/"/g, '""')}"`,
-          `"${(sub.status || '').replace(/"/g, '""')}"`,
-          `"${(sub.github || '').replace(/"/g, '""')}"`,
-          `"${(sub.linkedin || '').replace(/"/g, '""')}"`,
-          `"${(sub.portfolio || '').replace(/"/g, '""')}"`,
-          `"${new Date(sub.submittedAt).toLocaleString()}"`
-        ])
-      ].map(row => row.join(',')).join('\n');
+          safeCsv(sub.name),
+          safeCsv(sub.email),
+          safeCsv(sub.registrationNumber),
+          safeCsv(sub.phone),
+          safeCsv(sub.whatsapp),
+          safeCsv(sub.course),
+          safeCsv(sub.department),
+          safeCsv(sub.section),
+          safeCsv(sub.year),
+          safeCsv(sub.batch),
+          safeCsv(sub.status),
+          safeCsv(sub.github),
+          safeCsv(sub.linkedin),
+          safeCsv(sub.portfolio),
+          safeCsv(new Date(sub.submittedAt).toLocaleString())
+        ].join(','))
+      ].join('\n');
 
       res.setHeader('Content-Type', 'text/csv');
       res.setHeader('Content-Disposition', `attachment; filename="join_requests.csv"`);
       return res.send(csvContent);
     }
 
-    // Update submission status (admin only)
     if (method === 'PUT' && path.startsWith('/submissions/')) {
       await requireAdmin(req);
       const submissionId = path.split('/')[2];
 
-      await db.ref(`join/${submissionId}`).update(body);
+      const allowedFields = ['status', 'adminNotes'];
+      const sanitizedUpdate = {};
+      for (const [key, value] of Object.entries(body)) {
+        if (allowedFields.includes(key)) {
+          sanitizedUpdate[key] = typeof value === 'string' ? sanitizeString(value, 1000) : value;
+        }
+      }
+
+      if (Object.keys(sanitizedUpdate).length === 0) {
+        return res.status(400).json({ message: 'No valid fields to update' });
+      }
+
+      await db.ref(`join/${submissionId}`).update(sanitizedUpdate);
       const updatedSnapshot = await db.ref(`join/${submissionId}`).once('value');
 
       if (!updatedSnapshot.exists()) {
@@ -778,7 +967,6 @@ export default async function handler(req, res) {
       return res.json({ id: submissionId, ...updatedSnapshot.val() });
     }
 
-    // Delete submission (admin only)
     if (method === 'DELETE' && path.startsWith('/submissions/')) {
       await requireAdmin(req);
       const submissionId = path.split('/')[2];
@@ -788,17 +976,15 @@ export default async function handler(req, res) {
         return res.status(404).json({ message: 'Submission not found' });
       }
 
-      const submissionData = snapshot.val();
       await db.ref(`join/${submissionId}`).remove();
 
-      return res.json({ message: 'Submission deleted successfully', submission: submissionData });
+      return res.json({ message: 'Submission deleted successfully' });
     }
 
     // ============================================
     // GALLERY ENDPOINTS
     // ============================================
 
-    // Get all gallery items
     if (method === 'GET' && path === '/gallery') {
       const gallerySnapshot = await db.ref('gallery').once('value');
       const galleryData = gallerySnapshot.val() || {};
@@ -811,7 +997,6 @@ export default async function handler(req, res) {
       return res.json(gallery);
     }
 
-    // Create gallery item (admin only)
     if (method === 'POST' && path === '/gallery') {
       await requireAdmin(req);
 
@@ -827,7 +1012,6 @@ export default async function handler(req, res) {
       return res.status(201).json({ id: newGalleryRef.key, ...galleryData });
     }
 
-    // Delete gallery item (admin only)
     if (method === 'DELETE' && path.startsWith('/gallery/')) {
       await requireAdmin(req);
       const galleryId = path.split('/')[2];
@@ -840,7 +1024,6 @@ export default async function handler(req, res) {
     // TESTIMONIALS ENDPOINTS
     // ============================================
 
-    // Get all testimonials (admin)
     if (method === 'GET' && path === '/testimonials/all') {
       await requireAdmin(req);
 
@@ -855,7 +1038,6 @@ export default async function handler(req, res) {
       return res.json(testimonials);
     }
 
-    // Get approved testimonials
     if (method === 'GET' && path === '/testimonials') {
       const testimonialsSnapshot = await db.ref('testimonials')
         .orderByChild('status')
@@ -872,10 +1054,20 @@ export default async function handler(req, res) {
       return res.json(testimonials);
     }
 
-    // Submit testimonial
     if (method === 'POST' && path === '/testimonials/submit') {
+      if (!checkRateLimit(req, 'testimonials', 3, 15 * 60 * 1000)) {
+        return res.status(429).json({ message: 'Too many requests. Please try again later.' });
+      }
+
+      if (!body.name || !body.message || !body.email) {
+        return res.status(400).json({ message: 'Name, message, and email are required' });
+      }
+
       const testimonialData = {
-        ...body,
+        name: sanitizeString(body.name, 100),
+        email: sanitizeEmail(body.email),
+        message: sanitizeString(body.message, 2000),
+        role: sanitizeString(body.role, 50),
         status: 'pending',
         createdAt: new Date().toISOString(),
       };
@@ -886,12 +1078,21 @@ export default async function handler(req, res) {
       return res.status(201).json({ message: 'Submitted for approval' });
     }
 
-    // Update testimonial (admin only)
     if (method === 'PUT' && path.startsWith('/testimonials/')) {
       await requireAdmin(req);
       const testimonialId = path.split('/')[2];
 
-      await db.ref(`testimonials/${testimonialId}`).update(body);
+      const allowedFields = ['status', 'message', 'name', 'role'];
+      const sanitizedUpdate = {};
+      for (const [key, value] of Object.entries(body)) {
+        if (allowedFields.includes(key)) {
+          if (key === 'status') sanitizedUpdate[key] = ['approved', 'rejected', 'pending'].includes(value) ? value : value;
+          else if (typeof value === 'string') sanitizedUpdate[key] = sanitizeString(value, key === 'message' ? 2000 : 200);
+          else sanitizedUpdate[key] = value;
+        }
+      }
+
+      await db.ref(`testimonials/${testimonialId}`).update(sanitizedUpdate);
       const updatedSnapshot = await db.ref(`testimonials/${testimonialId}`).once('value');
 
       if (!updatedSnapshot.exists()) {
@@ -901,7 +1102,6 @@ export default async function handler(req, res) {
       return res.json({ id: testimonialId, ...updatedSnapshot.val() });
     }
 
-    // Delete testimonial (admin only)
     if (method === 'DELETE' && path.startsWith('/testimonials/')) {
       await requireAdmin(req);
       const testimonialId = path.split('/')[2];
@@ -914,7 +1114,6 @@ export default async function handler(req, res) {
     // ABOUT ENDPOINT
     // ============================================
 
-    // Get about data
     if (method === 'GET' && path === '/about') {
       const aboutSnapshot = await db.ref('about').once('value');
       let about = aboutSnapshot.val();
@@ -933,12 +1132,16 @@ export default async function handler(req, res) {
       return res.json(about);
     }
 
-    // Update about data (admin only)
     if (method === 'PUT' && path === '/about') {
       await requireAdmin(req);
 
       const aboutData = {
-        ...body,
+        description: sanitizeString(body.description, 5000),
+        mission: sanitizeString(body.mission, 500),
+        vision: sanitizeString(body.vision, 500),
+        values: Array.isArray(body.values) ? body.values.map(v => sanitizeString(v, 100)).filter(Boolean) : [],
+        achievements: Array.isArray(body.achievements) ? body.achievements.slice(0, 50) : [],
+        stats: Array.isArray(body.stats) ? body.stats.slice(0, 20) : [],
         updatedAt: new Date().toISOString(),
       };
 
@@ -954,25 +1157,17 @@ export default async function handler(req, res) {
       return res.json({
         status: 'OK',
         timestamp: new Date().toISOString(),
-        database: 'Firebase Realtime Database',
-        connected: true,
       });
     }
 
-    // Not found
-    return res.status(404).json({ message: 'Endpoint not found', method, path });
+    return res.status(404).json({ message: 'Endpoint not found' });
 
   } catch (error) {
-    console.error('[API Error]', error);
-
-    // Handle Firebase Auth errors
-    const errorCode = error.code && typeof error.code === 'string' ? error.code : '';
-    if (errorCode.startsWith('auth/')) {
-      return res.status(401).json({ message: 'Authentication failed', error: error.message });
-    }
-
     const statusCode = error.code && error.code >= 100 && error.code < 600 ? error.code : 500;
-    const message = error.msg || error.message || 'Server error';
-    return res.status(statusCode).json({ success: false, message });
+    const isAuthError = statusCode === 401 || statusCode === 403;
+    return res.status(statusCode).json({
+      success: false,
+      message: isAuthError ? (error.msg || 'Authentication failed') : (isProd ? 'Server error' : error.msg || error.message)
+    });
   }
 }

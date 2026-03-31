@@ -85,10 +85,10 @@ define(['./workbox-ca84f546'], (function (workbox) { 'use strict';
     "revision": "cba1bd5a5c8c74b4129026d76a48f436"
   }, {
     "url": "index.html",
-    "revision": "661f9591b7cc8fce63292c1389a5eb4d"
+    "revision": "016afa59afb6d425b2bb597d2a0aa546"
   }, {
     "url": "JoinNow.png",
-    "revision": "4ac5d7c1620054e95682f55173dd992f"
+    "revision": "348c5bbf58eccd3d1ecee5e83a6b5962"
   }, {
     "url": "assets/workbox-window.prod.es5.CLYUWRvB.js",
     "revision": null
@@ -96,16 +96,22 @@ define(['./workbox-ca84f546'], (function (workbox) { 'use strict';
     "url": "assets/vendor.PkdSrrgd.js",
     "revision": null
   }, {
-    "url": "assets/ui.HVfYp6oq.js",
+    "url": "assets/ui.D9zJJi6w.js",
     "revision": null
   }, {
-    "url": "assets/index.LM5HmdBk.css",
+    "url": "assets/index.es.79rMguiA.js",
     "revision": null
   }, {
-    "url": "assets/index.Bbig6PAS.js",
+    "url": "assets/index.BnrJzIOO.js",
+    "revision": null
+  }, {
+    "url": "assets/index.1rOEPUqO.css",
     "revision": null
   }, {
     "url": "assets/imageUpload.DKGmK-D5.js",
+    "revision": null
+  }, {
+    "url": "assets/html2canvas.esm.BPY6V10C.js",
     "revision": null
   }, {
     "url": "assets/gsap.DdPmJgzX.js",

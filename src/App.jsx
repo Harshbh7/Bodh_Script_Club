@@ -20,6 +20,7 @@ import JoinUs from './pages/JoinUs';
 import Login from './pages/Login';
 import MyRegistrations from './pages/MyRegistrations';
 import Admin from './pages/Admin';
+import Gallery from './pages/Gallery';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -99,6 +100,7 @@ function App() {
                 <Route path="/feedback" element={<Feedback />} />
                 <Route path="/join" element={<JoinUs />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/gallery" element={<Gallery />} />
 
                 <Route path="/my-registrations" element={<MyRegistrations />} />
                 <Route path="/admin" element={<Admin />} />

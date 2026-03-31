@@ -59,6 +59,7 @@ const Navbar = () => {
     { path: '/', label: 'Home' },
     { path: '/about', label: 'About' },
     { path: '/events', label: 'Events' },
+    { path: '/gallery', label: 'Gallery' },
     { path: '/members', label: 'Members' },
     { path: '/join', label: 'Join Us' },
   ];

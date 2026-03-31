@@ -167,13 +167,18 @@ export const aboutAPI = {
   update: (data) => api.put('/about', data),
 };
 
-// Gallery API
+// Gallery API (Admin managed)
 export const galleryAPI = {
   getAll: (params) => api.get('/gallery', { params }),
   getOne: (id) => api.get(`/gallery/${id}`),
   create: (data) => api.post('/gallery', data),
   update: (id, data) => api.put(`/gallery/${id}`, data),
   delete: (id) => api.delete(`/gallery/${id}`),
+};
+
+// ImageKit API (Direct from Media Library)
+export const imagekitAPI = {
+  getGallery: () => api.get('/imagekit-gallery'),
 };
 
 // Testimonials API
