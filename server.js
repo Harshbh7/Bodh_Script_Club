@@ -1,10 +1,10 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-// Load environment variables
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -13,42 +13,85 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
-app.use(cors());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' })); // For form data
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  : ['http://localhost:5173', 'http://localhost:4173', 'http://localhost:3000'];
 
-// Serve static files (uploaded images - though we should be using ImageKit now)
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://fonts.googleapis.com"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      imgSrc: ["'self'", "data:", "https:", "blob:"],
+      connectSrc: ["'self'", "https://*.firebaseio.com", "https://*.firebase.com", "https://*.googleapis.com", "https://ik.imagekit.io"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+      objectSrc: ["'none'"],
+      frameSrc: ["'self'", "https://*.razorpay.com"],
+      frameAncestors: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
+    },
+  },
+  crossOriginEmbedderPolicy: false,
+}));
 
-// API Routes
-// Note: We use dynamic imports to ensure fresh code on restart if using nodemon, 
-// and to match the Vercel serverless function structure where these are separate files.
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  maxAge: 86400,
+}));
 
-// ImageKit Auth Endpoint
-app.all('/api/imagekit-auth', async (req, res) => {
-  try {
-    const { default: handler } = await import('./api/imagekit-auth.js');
-    await handler(req, res);
-  } catch (error) {
-    console.error('ImageKit Auth Error:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
 });
 
-// Main API Handler (Events, Members, Auth, etc.)
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') return next();
+  const origin = req.headers.origin || req.headers.referer;
+  if (origin && process.env.NODE_ENV === 'production') {
+    try {
+      const originUrl = new URL(origin);
+      const originBase = originUrl.origin;
+      if (allowedOrigins.length > 0 && !allowedOrigins.includes(originBase)) {
+        return res.status(403).json({ message: 'Origin not allowed' });
+      }
+    } catch {
+      // Invalid URL, skip check
+    }
+  }
+  next();
+});
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 app.all('/api/*', async (req, res) => {
   try {
     const { default: handler } = await import('./api/index.js');
-    console.log(`[Server] ${req.method} ${req.originalUrl}`);
     await handler(req, res);
   } catch (error) {
-    console.error('API Error:', error);
+    console.error('API Error:', error.message);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
-// Serve React App in Production (or preview)
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, 'dist')));
 
@@ -60,9 +103,7 @@ if (process.env.NODE_ENV === 'production') {
   });
 }
 
-// Start Server
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📍 API Base URL: http://localhost:${PORT}/api`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });
