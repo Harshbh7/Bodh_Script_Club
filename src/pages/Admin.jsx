@@ -649,9 +649,9 @@ const Admin = () => {
         />
       )}
 
-      {/* Sidebar - Hidden on mobile by default, shown as overlay when toggled */}
-      <div className={`fixed inset-y-0 left-0 w-64 z-50 transform transition-transform duration-300 lg:relative lg:translate-x-0 lg:z-30 ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      {/* Sidebar - Fixed position on all screens */}
+      <div className={`fixed inset-y-0 left-0 w-64 z-50 transform transition-transform duration-300 ${
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}>
         <AdminSidebar 
           activeTab={activeTab} 
@@ -666,7 +666,7 @@ const Admin = () => {
         />
       </div>
 
-      <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-h-screen overflow-hidden lg:ml-64">
         <AdminNavbar onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
 
         <main className="flex-1 overflow-y-auto pt-24 pb-12 px-6 lg:px-10">

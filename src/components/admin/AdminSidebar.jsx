@@ -29,10 +29,10 @@ const AdminSidebar = ({ activeTab, onTabChange, onLogout }) => {
   ];
 
   return (
-    <aside className={`w-64 h-screen sticky top-0 flex flex-col transition-all duration-300 border-r ${
+    <aside className={`w-64 h-screen flex flex-col overflow-y-auto ${
       theme === 'dark' 
-        ? 'bg-gray-900 border-gray-800' 
-        : 'bg-white border-gray-200'
+        ? 'bg-gray-900' 
+        : 'bg-white'
     }`}>
       {/* Logo Section */}
       <div className="p-6 flex items-center gap-3 border-b border-gray-800/10">
