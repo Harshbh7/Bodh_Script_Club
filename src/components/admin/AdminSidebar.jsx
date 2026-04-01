@@ -85,16 +85,15 @@ const AdminSidebar = ({ activeTab, onTabChange, onLogout }) => {
         })}
       </nav>
 
-      {/* Section Divider */}
-      <div className={`mx-4 my-2 border-t ${
-        theme === 'dark' ? 'border-gray-800' : 'border-gray-100'
-      }`} />
-
-      {/* Footer / User Profile */}
-      <div className="p-4 mt-auto space-y-2">
+      {/* Footer / Management Actions */}
+      <div className="px-4 pb-6 mt-auto space-y-2">
+        <div className={`pt-4 border-t ${
+          theme === 'dark' ? 'border-gray-800' : 'border-gray-100'
+        }`} />
+        
         <Link
           to="/"
-          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group active:scale-95 ${
             theme === 'dark'
               ? 'text-gray-400 hover:bg-neon-blue/10 hover:text-neon-blue'
               : 'text-gray-600 hover:bg-blue-50 hover:text-blue-700'
@@ -106,13 +105,13 @@ const AdminSidebar = ({ activeTab, onTabChange, onLogout }) => {
 
         <button
           onClick={onLogout}
-          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group active:scale-95 ${
             theme === 'dark'
               ? 'text-red-400 hover:bg-red-500/10'
               : 'text-red-600 hover:bg-red-50'
           }`}
         >
-          <LogOut size={20} />
+          <LogOut size={20} className="group-hover:scale-110 transition-transform" />
           <span className="font-body font-semibold text-sm">Logout</span>
         </button>
       </div>

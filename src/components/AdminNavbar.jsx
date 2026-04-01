@@ -86,28 +86,7 @@ const AdminNavbar = ({ onMenuClick }) => {
               )}
             </button>
 
-            {/* Quick Link to Public Site */}
-            <Link
-              to="/"
-              className={`flex items-center gap-2 px-3 xl:px-4 py-2 rounded-xl transition-all duration-300 group ${
-                theme === 'dark'
-                  ? 'glass-effect hover:bg-white/5'
-                  : 'bg-gray-100 hover:bg-gray-200'
-              }`}
-            >
-              <Home size={18} className={`transition-colors ${
-                theme === 'dark'
-                  ? 'text-gray-400 group-hover:text-neon-cyan'
-                  : 'text-gray-600 group-hover:text-blue-600'
-              }`} />
-              <span className={`text-sm font-body transition-colors ${
-                theme === 'dark'
-                  ? 'text-gray-400 group-hover:text-white'
-                  : 'text-gray-600 group-hover:text-gray-900'
-              }`}>
-                View Public Site
-              </span>
-            </Link>
+
 
             {/* Admin Info */}
             <div className={`rounded-xl px-3 xl:px-4 py-2 border ${
@@ -126,28 +105,7 @@ const AdminNavbar = ({ onMenuClick }) => {
               }`}>{user?.email}</p>
             </div>
 
-            {/* Logout Button */}
-            <button
-              onClick={handleLogout}
-              className={`flex items-center gap-2 px-3 xl:px-4 py-2 border rounded-xl transition-all duration-300 group ${
-                theme === 'dark'
-                  ? 'bg-red-500/10 border-red-500/30 hover:bg-red-500/20'
-                  : 'bg-red-50 border-red-200 hover:bg-red-100'
-              }`}
-            >
-              <LogOut size={18} className={`transition-colors ${
-                theme === 'dark'
-                  ? 'text-red-400 group-hover:text-red-300'
-                  : 'text-red-600 group-hover:text-red-700'
-              }`} />
-              <span className={`text-sm font-body transition-colors ${
-                theme === 'dark'
-                  ? 'text-red-400 group-hover:text-red-300'
-                  : 'text-red-600 group-hover:text-red-700'
-              }`}>
-                Logout
-              </span>
-            </button>
+
           </div>
 
           {/* Mobile/Tablet Actions - Compact */}
