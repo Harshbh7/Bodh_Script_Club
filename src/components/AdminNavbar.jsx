@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useState } from 'react';
 
-const AdminNavbar = () => {
+const AdminNavbar = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
@@ -28,31 +28,44 @@ const AdminNavbar = () => {
     }`}>
       <div className="max-w-full px-4 sm:px-6 py-3 sm:py-4">
         <div className="flex items-center justify-between">
-          {/* Logo - Responsive */}
-          <Link to="/admin" className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-            <img 
-              src="/logo.png" 
-              alt="Bodh Script Club Logo" 
-              className="h-8 w-8 sm:h-10 sm:w-10 object-contain"
-            />
-            <div className="hidden sm:block">
-              <h1 className={`text-xl sm:text-2xl font-heading font-bold ${
-                theme === 'dark' ? 'gradient-text' : 'text-gray-900'
-              }`}>
-                ADMIN PANEL
-              </h1>
-              <p className={`text-xs font-mono ${
-                theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
-              }`}>Bodh Script Club</p>
-            </div>
-            <div className="block sm:hidden">
-              <h1 className={`text-lg font-heading font-bold ${
-                theme === 'dark' ? 'gradient-text' : 'text-gray-900'
-              }`}>
-                ADMIN
-              </h1>
-            </div>
-          </Link>
+          {/* Mobile Menu Button + Logo */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={onMenuClick}
+              className={`lg:hidden flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300 ${
+                theme === 'dark'
+                  ? 'glass-effect hover:bg-white/5'
+                  : 'bg-gray-100 hover:bg-gray-200'
+              }`}
+              aria-label="Toggle sidebar"
+            >
+              <Menu size={20} className={theme === 'dark' ? 'text-white' : 'text-gray-900'} />
+            </button>
+            <Link to="/admin" className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+              <img 
+                src="/logo.png" 
+                alt="Bodh Script Club Logo" 
+                className="h-8 w-8 sm:h-10 sm:w-10 object-contain"
+              />
+              <div className="hidden sm:block">
+                <h1 className={`text-xl sm:text-2xl font-heading font-bold ${
+                  theme === 'dark' ? 'gradient-text' : 'text-gray-900'
+                }`}>
+                  ADMIN PANEL
+                </h1>
+                <p className={`text-xs font-mono ${
+                  theme === 'dark' ? 'text-gray-500' : 'text-gray-600'
+                }`}>Bodh Script Club</p>
+              </div>
+              <div className="block sm:hidden">
+                <h1 className={`text-lg font-heading font-bold ${
+                  theme === 'dark' ? 'gradient-text' : 'text-gray-900'
+                }`}>
+                  ADMIN
+                </h1>
+              </div>
+            </Link>
+          </div>
 
           {/* Desktop Actions - Hidden on mobile */}
           <div className="hidden lg:flex items-center gap-3 xl:gap-4">
@@ -92,7 +105,7 @@ const AdminNavbar = () => {
                   ? 'text-gray-400 group-hover:text-white'
                   : 'text-gray-600 group-hover:text-gray-900'
               }`}>
-                View Site
+                View Public Site
               </span>
             </Link>
 
@@ -167,23 +180,6 @@ const AdminNavbar = () => {
                 theme === 'dark' ? 'text-white' : 'text-gray-900'
               }`}>{user?.name}</span>
             </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300 ${
-                theme === 'dark'
-                  ? 'glass-effect hover:bg-white/5'
-                  : 'bg-gray-100 hover:bg-gray-200'
-              }`}
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? (
-                <X size={20} className={theme === 'dark' ? 'text-white' : 'text-gray-900'} />
-              ) : (
-                <Menu size={20} className={theme === 'dark' ? 'text-white' : 'text-gray-900'} />
-              )}
-            </button>
           </div>
         </div>
 

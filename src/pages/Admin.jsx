@@ -31,6 +31,7 @@ const Admin = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Data states
   const [submissions, setSubmissions] = useState([]);
@@ -640,10 +641,24 @@ const Admin = () => {
 
   return (
     <div className={`min-h-screen flex ${theme === 'dark' ? 'bg-dark text-white' : 'bg-gray-50 text-gray-900'}`}>
-      <div className="fixed left-0 top-0 h-screen w-64 z-30">
+      {/* Mobile sidebar overlay */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar - Hidden on mobile by default, shown as overlay when toggled */}
+      <div className={`fixed left-0 top-0 h-screen w-64 z-50 transform transition-transform duration-300 lg:translate-x-0 lg:static lg:z-30 ${
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      }`}>
         <AdminSidebar 
           activeTab={activeTab} 
-          onTabChange={setActiveTab} 
+          onTabChange={(tab) => {
+            setActiveTab(tab);
+            setSidebarOpen(false);
+          }} 
           onLogout={() => {
             localStorage.removeItem('token');
             window.location.href = '/login';
@@ -651,8 +666,8 @@ const Admin = () => {
         />
       </div>
 
-      <div className="flex-1 flex flex-col min-h-screen overflow-hidden ml-64">
-        <AdminNavbar />
+      <div className="flex-1 flex flex-col min-h-screen overflow-hidden lg:ml-64">
+        <AdminNavbar onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
 
         <main className="flex-1 overflow-y-auto pt-24 pb-12 px-6 lg:px-10">
           <div className="max-w-7xl mx-auto">
