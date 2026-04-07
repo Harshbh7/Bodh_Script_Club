@@ -47,6 +47,24 @@ const Members = () => {
 
 
 
+  // Centralized role order — position ke hisaab se sort hoga hamesha
+  const ROLE_ORDER = {
+    'hos': 1,
+    'hod': 2,
+    'faculty-incharge': 3,
+    'faculty-member': 4,
+    'president': 5,
+    'secretary': 6,
+    'anchor': 7,
+    'media-team': 8,
+    'event-coordinator': 9,
+    'coordinator': 10,
+    'technical-lead': 11,
+    'developer': 12,
+  };
+
+  const getRoleOrder = (role) => ROLE_ORDER[role] ?? 99;
+
   const getRoleDisplay = (role) => {
     const roleMap = {
       'faculty-incharge': 'Faculty',
@@ -54,6 +72,9 @@ const Members = () => {
       'hod': 'HOD',
       'hos': 'HOS',
       'president': 'President',
+      'secretary': 'Secretary',
+      'anchor': 'Anchor',
+      'media-team': 'Media Team',
       'vice-president': 'Vice President',
       'coordinator': 'Coordinator',
       'event-coordinator': 'Event Coordinator',
@@ -195,23 +216,24 @@ const Members = () => {
   const roleFilters = [
     { id: 'all', label: 'All Members' },
     { id: 'faculty', label: 'Faculty Member', roles: ['faculty-incharge', 'faculty-member', 'hod', 'hos'] },
-    { id: 'coordinator', label: 'Coordinator', roles: ['president', 'vice-president', 'coordinator', 'event-coordinator'] },
+    { id: 'coordinator', label: 'Coordinator', roles: ['president', 'secretary', 'anchor', 'media-team', 'vice-president', 'event-coordinator', 'coordinator'] },
     { id: 'technical', label: 'Technical Team', roles: ['technical-lead', 'developer'] },
   ];
 
+  // Sort helper — ROLE_ORDER ke hisaab se
+  const sortByRole = (a, b) => getRoleOrder(a.role) - getRoleOrder(b.role);
+
   const getFilteredMembers = () => {
     if (selectedRole === 'all') {
-      return members;
+      return [...members].sort(sortByRole);
     }
 
     const filter = roleFilters.find(f => f.id === selectedRole);
     if (filter?.roles) {
-      return members.filter(m => filter.roles.includes(m.role));
+      return members.filter(m => filter.roles.includes(m.role)).sort(sortByRole);
     }
 
-    // Capture everything else for customized roles 
-    // unless they strictly match a selectedRole (e.g. if we had an 'others' tab)
-    return members.filter(m => m.role === selectedRole);
+    return members.filter(m => m.role === selectedRole).sort(sortByRole);
   };
 
   const filteredMembers = getFilteredMembers();
@@ -222,12 +244,15 @@ const Members = () => {
       )
     : filteredMembers;
 
-  // Group members by role for better organization
+  // All known roles (for grouping/others)
+  const knownRoles = ['faculty-incharge', 'faculty-member', 'hod', 'hos', 'president', 'secretary', 'anchor', 'media-team', 'vice-president', 'coordinator', 'event-coordinator', 'technical-lead', 'developer'];
+
+  // Group members by role for better organization — sorted within each group
   const groupedMembers = {
-    faculty: searchedMembers.filter(m => ['faculty-incharge', 'faculty-member', 'hod', 'hos'].includes(m.role)),
-    coordinators: searchedMembers.filter(m => ['president', 'vice-president', 'coordinator', 'event-coordinator'].includes(m.role)),
-    technical: searchedMembers.filter(m => ['technical-lead', 'developer'].includes(m.role)),
-    others: searchedMembers.filter(m => !['faculty-incharge', 'faculty-member', 'hod', 'hos', 'president', 'vice-president', 'coordinator', 'event-coordinator', 'technical-lead', 'developer'].includes(m.role)),
+    faculty: searchedMembers.filter(m => ['hos', 'hod', 'faculty-incharge', 'faculty-member'].includes(m.role)).sort(sortByRole),
+    coordinators: searchedMembers.filter(m => ['president', 'secretary', 'anchor', 'media-team', 'vice-president', 'event-coordinator', 'coordinator'].includes(m.role)).sort(sortByRole),
+    technical: searchedMembers.filter(m => ['technical-lead', 'developer'].includes(m.role)).sort(sortByRole),
+    others: searchedMembers.filter(m => !knownRoles.includes(m.role)).sort(sortByRole),
   };
 
   if (loading) {
@@ -320,12 +345,7 @@ const Members = () => {
                     Faculty Member
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    {[...groupedMembers.faculty].sort((a, b) => {
-                      const roleValue = { 'hos': 1, 'hod': 2, 'faculty-incharge': 3, 'faculty-member': 4 };
-                      const aVal = roleValue[a.role] || 5;
-                      const bVal = roleValue[b.role] || 5;
-                      return aVal - bVal;
-                    }).map((member) => (
+                    {groupedMembers.faculty.map((member) => (
                       <MemberCard key={member._id} member={member} getRoleDisplay={getRoleDisplay} theme={theme} />
                     ))}
                   </div>

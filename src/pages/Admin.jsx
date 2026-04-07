@@ -25,6 +25,24 @@ import { submissionsAPI, eventsAPI, testimonialsAPI, membersAPI } from '../utils
 import Swal from 'sweetalert2';
 import { QRCodeSVG } from 'qrcode.react';
 
+const ROLE_ORDER = {
+  'hos': 1,
+  'hod': 2,
+  'faculty-incharge': 3,
+  'faculty-member': 4,
+  'president': 5,
+  'secretary': 6,
+  'anchor': 7,
+  'media-team': 8,
+  'event-coordinator': 9,
+  'coordinator': 10,
+  'technical-lead': 11,
+  'developer': 12,
+};
+
+const getRoleOrder = (role) => ROLE_ORDER[role] ?? 99;
+const sortByRole = (a, b) => getRoleOrder(a.role) - getRoleOrder(b.role);
+
 const Admin = () => {
   const { user, loading: authLoading } = useAuth();
   const { theme } = useTheme();
@@ -376,7 +394,7 @@ const Admin = () => {
       setSubmissions(normalizeToArray(subsData));
       setEvents(normalizeToArray(eventsData));
       setTestimonials(normalizeToArray(testsData));
-      setMembers(normalizeToArray(membersData));
+      setMembers(normalizeToArray(membersData).sort(sortByRole));
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -786,9 +804,17 @@ const Admin = () => {
           }}
         />
       )}
+
+      {showPromoteModal && promoteSubmission && (
+        <PromoteModal
+          submission={promoteSubmission}
+          onClose={() => setShowPromoteModal(false)}
+          onConfirm={handlePromoteConfirm}
+        />
+      )}
     </div>
   );
-}
+};
 
 const CreateModal = ({ type, onClose, onSuccess }) => {
   const { theme } = useTheme();
@@ -1411,6 +1437,9 @@ const CreateModal = ({ type, onClose, onSuccess }) => {
                     <option value="hod">HOD</option>
                     <option value="hos">HOS</option>
                     <option value="president">President</option>
+                    <option value="secretary">Secretary</option>
+                    <option value="anchor">Anchor</option>
+                    <option value="media-team">Media Team</option>
                     <option value="vice-president">Vice President</option>
                     <option value="coordinator">Coordinator</option>
                     <option value="event-coordinator">Event Coordinator</option>
@@ -2463,6 +2492,9 @@ const EditModal = ({ type, item, onClose, onSuccess }) => {
                     <option value="hod">HOD</option>
                     <option value="hos">HOS</option>
                     <option value="president">President</option>
+                    <option value="secretary">Secretary</option>
+                    <option value="anchor">Anchor</option>
+                    <option value="media-team">Media Team</option>
                     <option value="vice-president">Vice President</option>
                     <option value="coordinator">Coordinator</option>
                     <option value="event-coordinator">Event Coordinator</option>
@@ -2662,6 +2694,97 @@ const EditModal = ({ type, item, onClose, onSuccess }) => {
   );
 };
 
+const PromoteModal = ({ submission, onClose, onConfirm }) => {
+  const { theme } = useTheme();
+  const [role, setRole] = useState('developer');
+  const [bio, setBio] = useState('');
 
+  return (
+    <div className={`fixed inset-0 flex items-center justify-center z-50 p-4 ${theme === 'dark' ? 'bg-black/80' : 'bg-gray-900/50'
+      }`} onClick={onClose}>
+      <div className={`rounded-2xl max-w-md w-full overflow-hidden border ${theme === 'dark'
+        ? 'glass-effect border-gray-800'
+        : 'bg-white border-gray-200 shadow-2xl'
+        }`} onClick={(e) => e.stopPropagation()}>
+        <div className={`p-6 border-b flex items-center justify-between ${theme === 'dark' ? 'border-gray-800' : 'border-gray-200'
+          }`}>
+          <h3 className={`text-xl font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'
+            }`}>
+            Promote to Member
+          </h3>
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+            <X size={20} />
+          </button>
+        </div>
+        <div className="p-6 space-y-4">
+          <div>
+            <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Promoting:</p>
+            <p className={`text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{submission.name}</p>
+          </div>
+          <div>
+            <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'
+              }`}>
+              Assigned Role *
+            </label>
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark'
+                ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue'
+                : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                }`}
+            >
+              <option value="president">President</option>
+              <option value="secretary">Secretary</option>
+              <option value="anchor">Anchor</option>
+              <option value="media-team">Media Team</option>
+              <option value="vice-president">Vice President</option>
+              <option value="event-coordinator">Event Coordinator</option>
+              <option value="coordinator">Coordinator</option>
+              <option value="technical-lead">Technical Lead</option>
+              <option value="developer">Developer</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'
+              }`}>
+              Short Bio
+            </label>
+            <textarea
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="A short bio for the member card..."
+              className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none h-24 max-h-32 ${theme === 'dark'
+                ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue'
+                : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'
+                }`}
+            />
+          </div>
+          <div className="flex gap-3 pt-2">
+            <button
+              onClick={() => onConfirm(role, bio)}
+              className={`flex-1 py-3 text-white font-body font-semibold rounded-xl transition-all ${theme === 'dark'
+                ? 'bg-gradient-to-r from-neon-blue to-neon-purple hover:shadow-neon'
+                : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
+                }`}
+            >
+              Confirm Promotion
+            </button>
+            <button
+              onClick={onClose}
+              className={`px-6 py-3 font-body font-semibold rounded-xl transition-all ${theme === 'dark'
+                ? 'bg-gray-700 text-white hover:bg-gray-600'
+                : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                }`}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default Admin;
