@@ -59,7 +59,21 @@ const MembersTable = ({
                 <p className={`text-xs font-body font-semibold uppercase tracking-wider mb-3 ${
                   theme === 'dark' ? 'text-neon-cyan' : 'text-blue-600'
                 }`}>
-                  {member.role === 'other' ? member.customRole : member.role?.replace(/-/g, ' ')}
+                  {(() => {
+                    const roleMap = {
+                      'faculty-incharge': 'Faculty',
+                      'faculty-member': 'Faculty',
+                      'hod': 'HOD',
+                      'hos': 'HOS',
+                      'president': 'President',
+                      'secretary': 'Secretary',
+                      'anchor': 'Anchor',
+                      'media-team': 'Media Team',
+                      'vice-president': 'Vice President'
+                    };
+                    if (member.role === 'other') return member.customRole;
+                    return roleMap[member.role] || member.role?.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+                  })()}
                 </p>
 
                 <div className="flex items-center gap-2 mb-4">
