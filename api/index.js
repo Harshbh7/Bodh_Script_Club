@@ -747,6 +747,191 @@ export default async function handler(req, res) {
     }
 
     // ============================================
+    // CERTIFICATES ENDPOINTS
+    // ============================================
+
+    if (method === 'POST' && path === '/certificates/verify') {
+      const { certificateNo } = body;
+      if (!certificateNo || typeof certificateNo !== 'string') {
+        return res.status(400).json({ message: 'Certificate Number is required' });
+      }
+
+      const certsSnapshot = await db.ref('certificates')
+        .orderByChild('certificateNo')
+        .equalTo(certificateNo.trim().toUpperCase())
+        .once('value');
+
+      if (!certsSnapshot.exists()) {
+        return res.status(404).json({ message: 'Certificate not found' });
+      }
+
+      const certData = Object.values(certsSnapshot.val())[0];
+      return res.json({
+        valid: true,
+        certificate: certData
+      });
+    }
+
+    if (method === 'GET' && path === '/certificates') {
+      await requireAdmin(req);
+      const certsSnapshot = await db.ref('certificates').once('value');
+      const certsData = certsSnapshot.val() || {};
+
+      const certificates = Object.keys(certsData).map(key => ({
+        id: key,
+        ...certsData[key],
+      })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      return res.json(certificates);
+    }
+
+    if (method === 'POST' && path === '/certificates') {
+      await requireAdmin(req);
+      
+      const { certificateNo, participantName, eventName, date, position } = body;
+      if (!certificateNo || !participantName || !eventName) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+
+      const formattedCertNo = sanitizeString(certificateNo, 50).toUpperCase();
+
+      const existingSnapshot = await db.ref('certificates')
+        .orderByChild('certificateNo')
+        .equalTo(formattedCertNo)
+        .once('value');
+
+      if (existingSnapshot.exists()) {
+        return res.status(400).json({ message: 'Certificate Number already exists' });
+      }
+
+      const certData = {
+        certificateNo: formattedCertNo,
+        participantName: sanitizeString(participantName, 100),
+        eventName: sanitizeString(eventName, 200),
+        date: sanitizeString(date, 50),
+        position: sanitizeString(position, 50) || '',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      const newCertRef = db.ref('certificates').push();
+      await newCertRef.set(certData);
+
+      return res.status(201).json({ id: newCertRef.key, ...certData });
+    }
+
+    if (method === 'POST' && path === '/certificates/bulk') {
+      await requireAdmin(req);
+      const certificates = body.certificates;
+
+      if (!Array.isArray(certificates) || certificates.length === 0) {
+        return res.status(400).json({ message: 'No certificates provided' });
+      }
+
+      if (certificates.length > 500) {
+        return res.status(400).json({ message: 'Maximum 500 certificates per import' });
+      }
+
+      const existingSnapshot = await db.ref('certificates').once('value');
+      const existingData = existingSnapshot.val() || {};
+      const existingCertNos = new Set(
+        Object.values(existingData)
+          .map(r => r.certificateNo?.toUpperCase())
+          .filter(Boolean)
+      );
+
+      let successCount = 0;
+      let duplicateCount = 0;
+      let errorCount = 0;
+      const errors = [];
+
+      for (let i = 0; i < certificates.length; i++) {
+        const row = certificates[i];
+        try {
+          const certNoRaw = row['Certificate No'] || row['Certificate Number'] || row['certificateNo'];
+          
+          if (!certNoRaw) {
+            errorCount++;
+            errors.push(`Row ${i + 1}: Missing Certificate Number`);
+            continue;
+          }
+
+          const certNo = String(certNoRaw).trim().toUpperCase().slice(0, 50);
+
+          if (existingCertNos.has(certNo)) {
+            duplicateCount++;
+            continue;
+          }
+
+          const name = sanitizeString(row['Name'] || row['Participant Name'] || row['ParticipantName'] || row['participantName'] || 'Unknown', 100);
+          const eventName = sanitizeString(row['Event Name'] || row['EventName'] || row['eventName'] || 'Unknown Event', 200);
+          const date = sanitizeString(row['Date'] || row['date'] || row['Event Date'] || new Date().toISOString().split('T')[0], 50);
+          const position = sanitizeString(row['Position'] || row['position'] || '', 50);
+
+          const certData = {
+            certificateNo: certNo,
+            participantName: name,
+            eventName: eventName,
+            date: date,
+            position: position,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+
+          const newCertRef = db.ref('certificates').push();
+          await newCertRef.set(certData);
+
+          existingCertNos.add(certNo);
+          successCount++;
+        } catch (err) {
+          errorCount++;
+          errors.push(`Row ${i + 1}: Processing error`);
+        }
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: `Successfully imported ${successCount} certificates.`,
+        stats: {
+          total: certificates.length,
+          success: successCount,
+          duplicates: duplicateCount,
+          errors: errorCount,
+        },
+        errorDetails: errors.length > 0 ? errors.slice(0, 50) : undefined
+      });
+    }
+
+    if (method === 'PUT' && path.startsWith('/certificates/')) {
+      await requireAdmin(req);
+      const certId = path.split('/')[2];
+
+      const allowedFields = ['certificateNo', 'participantName', 'eventName', 'date', 'position'];
+      const sanitizedUpdate = { updatedAt: new Date().toISOString() };
+      for (const [key, value] of Object.entries(body)) {
+        if (allowedFields.includes(key)) {
+          if (typeof value === 'string') {
+            sanitizedUpdate[key] = sanitizeString(value, 200);
+          } else {
+            sanitizedUpdate[key] = value;
+          }
+        }
+      }
+
+      await db.ref(`certificates/${certId}`).update(sanitizedUpdate);
+      const updatedSnapshot = await db.ref(`certificates/${certId}`).once('value');
+
+      return res.json({ id: certId, ...updatedSnapshot.val() });
+    }
+
+    if (method === 'DELETE' && path.startsWith('/certificates/')) {
+      await requireAdmin(req);
+      const certId = path.split('/')[2];
+      await db.ref(`certificates/${certId}`).remove();
+      return res.json({ message: 'Certificate deleted' });
+    }
+
+    // ============================================
     // MEMBERS ENDPOINTS
     // ============================================
 
