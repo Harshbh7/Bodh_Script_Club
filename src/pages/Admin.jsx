@@ -16,12 +16,13 @@ import EventsTable from '../components/admin/EventsTable';
 import SubmissionsTable from '../components/admin/SubmissionsTable';
 import MembersTable from '../components/admin/MembersTable';
 import TestimonialsTable from '../components/admin/TestimonialsTable';
+import CertificatesTable from '../components/admin/CertificatesTable';
 import GalleryManager from '../components/admin/GalleryManager';
 import AdminSettings from '../components/admin/AdminSettings';
 import RegistrationsModal from '../components/admin/RegistrationsModal';
 import NotificationModal from '../components/admin/NotificationModal';
 import { generateCertificate } from '../utils/certificateGenerator';
-import { submissionsAPI, eventsAPI, testimonialsAPI, membersAPI } from '../utils/api';
+import { submissionsAPI, eventsAPI, testimonialsAPI, membersAPI, certificatesAPI } from '../utils/api';
 import Swal from 'sweetalert2';
 import { QRCodeSVG } from 'qrcode.react';
 
@@ -56,6 +57,7 @@ const Admin = () => {
   const [events, setEvents] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [members, setMembers] = useState([]);
+  const [certificates, setCertificates] = useState([]);
 
   // Handle tab change with proper event handling
   const handleTabChange = (tabId, event) => {
@@ -139,6 +141,9 @@ const Admin = () => {
           break;
         case 'member':
           await membersAPI.delete(id);
+          break;
+        case 'certificate':
+          await certificatesAPI.delete(id);
           break;
         case 'testimonial':
           await testimonialsAPI.delete(id);
@@ -360,7 +365,7 @@ const Admin = () => {
     console.log('Fetching admin dashboard data...');
 
     try {
-      const [subsData, eventsData, testsData, membersData] = await Promise.all([
+      const [subsData, eventsData, testsData, membersData, certificatesData] = await Promise.all([
         submissionsAPI.getAll().catch(err => {
           console.error('Failed to fetch submissions:', err);
           return { data: [] };
@@ -375,6 +380,10 @@ const Admin = () => {
         }),
         membersAPI.getAll().catch(err => {
           console.error('Failed to fetch members:', err);
+          return { data: [] };
+        }),
+        certificatesAPI.getAll().catch(err => {
+          console.error('Failed to fetch certificates:', err);
           return { data: [] };
         })
       ]);
@@ -395,6 +404,7 @@ const Admin = () => {
       setEvents(normalizeToArray(eventsData));
       setTestimonials(normalizeToArray(testsData));
       setMembers(normalizeToArray(membersData).sort(sortByRole));
+      setCertificates(normalizeToArray(certificatesData));
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -505,6 +515,7 @@ const Admin = () => {
   const tabs = [
     { id: 'submissions', label: 'Join Requests', icon: FileText, count: safeSubmissions.length },
     { id: 'events', label: 'Events', icon: Calendar, count: safeEvents.length },
+    { id: 'certificates', label: 'Certificates', icon: FileText, count: certificates?.length || 0 },
     { id: 'testimonials', label: 'Feedback', icon: MessageSquare, count: safeTestimonials.length },
     { id: 'members', label: 'Members', icon: Users, count: safeMembers.length },
     { id: 'students', label: 'Students', icon: Users, count: approvedStudents.length },
@@ -727,6 +738,38 @@ const Admin = () => {
               />
             )}
 
+            {activeTab === 'certificates' && (
+              <CertificatesTable 
+                certificates={certificates} 
+                theme={theme} 
+                onCreate={handleCreate} 
+                onEdit={handleEdit} 
+                onDelete={handleDelete} 
+                onBulkUpload={async (data) => {
+                  try {
+                    await certificatesAPI.bulkUpload(data);
+                    await fetchAllData();
+                    Swal.fire({
+                      title: 'Success',
+                      text: 'Certificates imported successfully',
+                      icon: 'success',
+                      background: theme === 'dark' ? '#111827' : '#ffffff',
+                      color: theme === 'dark' ? '#ffffff' : '#000000'
+                    });
+                  } catch (err) {
+                    Swal.fire({
+                      title: 'Error',
+                      text: err.response?.data?.message || 'Import failed',
+                      icon: 'error',
+                      background: theme === 'dark' ? '#111827' : '#ffffff',
+                      color: theme === 'dark' ? '#ffffff' : '#000000'
+                    });
+                  }
+                }}
+                loading={loading}
+              />
+            )}
+
             {activeTab === 'members' && (
               <MembersTable 
                 members={members} 
@@ -837,6 +880,9 @@ const CreateModal = ({ type, onClose, onSuccess }) => {
       switch (type) {
         case 'event':
           await eventsAPI.create(dataToSubmit);
+          break;
+        case 'certificate':
+          await certificatesAPI.create(dataToSubmit);
           break;
         case 'member':
           const memberDataToCreate = { ...dataToSubmit };
@@ -1397,6 +1443,107 @@ const CreateModal = ({ type, onClose, onSuccess }) => {
               </>
             )}
 
+            {type === 'certificate' && (
+              <>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                      Certificate Number *
+                    </label>
+                    <input
+                      type="text"
+                      name="certificateNo"
+                      value={formData.certificateNo || ''}
+                      onChange={handleChange}
+                      required
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                      placeholder="e.g. BSC-001"
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                      Registration Number
+                    </label>
+                    <input
+                      type="text"
+                      name="regNo"
+                      value={formData.regNo || ''}
+                      onChange={handleChange}
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                      placeholder="e.g. 12345678"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                    Participant Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="participantName"
+                    value={formData.participantName || ''}
+                    onChange={handleChange}
+                    required
+                    className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                  />
+                </div>
+                <div>
+                  <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                    Event Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="eventName"
+                    value={formData.eventName || ''}
+                    onChange={handleChange}
+                    required
+                    className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                      Date
+                    </label>
+                    <input
+                      type="date"
+                      name="date"
+                      value={formData.date || ''}
+                      onChange={handleChange}
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                      Position
+                    </label>
+                    <input
+                      type="text"
+                      name="position"
+                      value={formData.position || ''}
+                      onChange={handleChange}
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                      placeholder="e.g. 1st Position"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                    Certificate URL (ImageKit Link)
+                  </label>
+                  <input
+                    type="text"
+                    name="certificateUrl"
+                    value={formData.certificateUrl || ''}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                    placeholder="https://ik.imagekit.io/..."
+                  />
+                </div>
+
+              </>
+            )}
+
             {type === 'member' && (
               <>
                 <div>
@@ -1716,6 +1863,9 @@ const EditModal = ({ type, item, onClose, onSuccess }) => {
       switch (type) {
         case 'event':
           await eventsAPI.update(item._id, formData);
+          break;
+        case 'certificate':
+          await certificatesAPI.update(item._id || item.id, formData);
           break;
         case 'member':
           const memberDataToUpdate = { ...formData };
@@ -2449,6 +2599,107 @@ const EditModal = ({ type, item, onClose, onSuccess }) => {
                     </div>
                   )}
                 </div>
+              </>
+            )}
+
+            {type === 'certificate' && (
+              <>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                      Certificate Number *
+                    </label>
+                    <input
+                      type="text"
+                      name="certificateNo"
+                      value={formData.certificateNo || ''}
+                      onChange={handleChange}
+                      required
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                      placeholder="e.g. BSC-001"
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                      Registration Number
+                    </label>
+                    <input
+                      type="text"
+                      name="regNo"
+                      value={formData.regNo || ''}
+                      onChange={handleChange}
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                      placeholder="e.g. 12345678"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                    Participant Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="participantName"
+                    value={formData.participantName || ''}
+                    onChange={handleChange}
+                    required
+                    className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                  />
+                </div>
+                <div>
+                  <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                    Event Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="eventName"
+                    value={formData.eventName || ''}
+                    onChange={handleChange}
+                    required
+                    className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                      Date
+                    </label>
+                    <input
+                      type="date"
+                      name="date"
+                      value={formData.date || ''}
+                      onChange={handleChange}
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                      Position
+                    </label>
+                    <input
+                      type="text"
+                      name="position"
+                      value={formData.position || ''}
+                      onChange={handleChange}
+                      className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                      placeholder="e.g. 1st Position"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className={`block text-sm font-heading font-semibold mb-2 ${theme === 'dark' ? 'text-neon-blue' : 'text-blue-700'}`}>
+                    Certificate URL (ImageKit Link)
+                  </label>
+                  <input
+                    type="text"
+                    name="certificateUrl"
+                    value={formData.certificateUrl || ''}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-3 border rounded-lg transition font-body focus:outline-none ${theme === 'dark' ? 'bg-gray-900/50 border-gray-700 text-white focus:border-neon-blue' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500'}`}
+                    placeholder="https://ik.imagekit.io/..."
+                  />
+                </div>
+
               </>
             )}
 
