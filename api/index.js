@@ -198,8 +198,8 @@ export default async function handler(req, res) {
     // ============================================
     if (method === 'GET' && path === '/imagekit-auth') {
 
-      if (!checkRateLimit(req, 'imagekit', 15, 10 * 60 * 1000)) {
-        return res.status(429).json({ message: 'Too many requests. Please try again later.' });
+      if (!checkRateLimit(req, 'imagekit', 500, 10 * 60 * 1000)) {
+        return res.status(429).json({ message: 'Bulk upload limit reached. Please try again in 10 minutes.' });
       }
       
       try {
@@ -751,18 +751,32 @@ export default async function handler(req, res) {
     // ============================================
 
     if (method === 'POST' && path === '/certificates/verify') {
-      const { certificateNo } = body;
-      if (!certificateNo || typeof certificateNo !== 'string') {
-        return res.status(400).json({ message: 'Certificate Number is required' });
+      const { certificateNo, registrationNo } = body;
+      
+      const queryValue = (registrationNo || certificateNo || '').trim().toUpperCase();
+      
+      if (!queryValue) {
+        return res.status(400).json({ message: 'Registration Number or Certificate Number is required' });
       }
 
-      const certsSnapshot = await db.ref('certificates')
-        .orderByChild('certificateNo')
-        .equalTo(certificateNo.trim().toUpperCase())
-        .once('value');
+      const db = getAdminDatabase();
+      
+      // Try searching by registrationNo first if provided, otherwise try certificateNo
+      let certsSnapshot;
+      if (registrationNo) {
+        certsSnapshot = await db.ref('certificates')
+          .orderByChild('regNo')
+          .equalTo(queryValue)
+          .once('value');
+      } else {
+        certsSnapshot = await db.ref('certificates')
+          .orderByChild('certificateNo')
+          .equalTo(queryValue)
+          .once('value');
+      }
 
       if (!certsSnapshot.exists()) {
-        return res.status(404).json({ message: 'Certificate not found' });
+        return res.status(404).json({ message: 'Certificate not found. Please check your registration number.' });
       }
 
       const certData = Object.values(certsSnapshot.val())[0];
@@ -788,7 +802,7 @@ export default async function handler(req, res) {
     if (method === 'POST' && path === '/certificates') {
       await requireAdmin(req);
       
-      const { certificateNo, participantName, eventName, date, position } = body;
+      const { certificateNo, participantName, eventName, date, position, regNo } = body;
       if (!certificateNo || !participantName || !eventName) {
         return res.status(400).json({ message: 'Missing required fields' });
       }
@@ -810,6 +824,7 @@ export default async function handler(req, res) {
         eventName: sanitizeString(eventName, 200),
         date: sanitizeString(date, 50),
         position: sanitizeString(position, 50) || '',
+        regNo: sanitizeString(regNo || '', 50).toUpperCase(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -834,21 +849,38 @@ export default async function handler(req, res) {
 
       const existingSnapshot = await db.ref('certificates').once('value');
       const existingData = existingSnapshot.val() || {};
-      const existingCertNos = new Set(
-        Object.values(existingData)
-          .map(r => r.certificateNo?.toUpperCase())
-          .filter(Boolean)
-      );
+      
+      // Build a map of certNo → Firebase key for fast lookup
+      const existingCertMap = {};
+      for (const [key, val] of Object.entries(existingData)) {
+        if (val.certificateNo) {
+          existingCertMap[val.certificateNo.toUpperCase()] = key;
+        }
+      }
 
       let successCount = 0;
-      let duplicateCount = 0;
+      let updatedCount = 0;
       let errorCount = 0;
       const errors = [];
 
       for (let i = 0; i < certificates.length; i++) {
         const row = certificates[i];
         try {
-          const certNoRaw = row['Certificate No'] || row['Certificate Number'] || row['certificateNo'];
+          // Helper: find value by case-insensitive key match (trims whitespace too)
+          const findVal = (keys) => {
+            for (const k of Object.keys(row)) {
+              const normalised = k.trim().toLowerCase();
+              for (const search of keys) {
+                if (normalised === search.toLowerCase()) {
+                  const v = row[k];
+                  return (v !== null && v !== undefined) ? String(v).trim() : '';
+                }
+              }
+            }
+            return '';
+          };
+
+          const certNoRaw = findVal(['Certificate No', 'Certificate Number', 'certificateNo', 'CertificateNo', 'CERTIFICATE NO', 'Cert No', 'Cert No.']);
           
           if (!certNoRaw) {
             errorCount++;
@@ -856,33 +888,71 @@ export default async function handler(req, res) {
             continue;
           }
 
-          const certNo = String(certNoRaw).trim().toUpperCase().slice(0, 50);
+          const certNo = certNoRaw.toUpperCase().slice(0, 50);
 
-          if (existingCertNos.has(certNo)) {
-            duplicateCount++;
-            continue;
+          const name = sanitizeString(findVal(['Name', 'Participant Name', 'ParticipantName', 'participantName', 'Student Name']) || 'Unknown', 100);
+          const eventName = sanitizeString(findVal(['Event Name', 'EventName', 'eventName', 'Event']) || 'Unknown Event', 200);
+          
+          // Handle date — Excel may give m/d/yyyy, d/m/yyyy or ISO string
+          const rawDate = findVal(['Date', 'Event Date', 'date', 'DATE']);
+          let date = '';
+          if (rawDate) {
+            // Try to parse and reformat to dd/mm/yyyy
+            const parts = rawDate.split(/[\/\-]/);
+            if (parts.length === 3) {
+              // If year is last (d/m/yyyy or m/d/yyyy), keep as-is but normalise to dd/mm/yyyy
+              const p0 = parts[0].padStart(2, '0');
+              const p1 = parts[1].padStart(2, '0');
+              const p2 = parts[2];
+              // If p2 is 4-digit year, treat as dd/mm/yyyy
+              if (p2.length === 4) {
+                date = `${p0}/${p1}/${p2}`;
+              } else {
+                date = rawDate; // keep as-is if we can't parse
+              }
+            } else {
+              date = rawDate;
+            }
           }
+          
+          const position = sanitizeString(findVal(['Position', 'position', 'Prize', 'Award']) || '', 50);
+          
+          // Find Reg No. with case-insensitive matching
+          const rawRegNo = findVal(['Reg No.', 'Reg No', 'reg no.', 'reg no', 'Registration No', 'Registration No.',
+            'Registration Number', 'RegistrationNo', 'Roll No', 'Roll No.', 'roll no', 'Rollno', 'regNo', 'reg_no', 'REG NO', 'REG NO.']);
+          const regNo = sanitizeString(rawRegNo, 50).toUpperCase();
 
-          const name = sanitizeString(row['Name'] || row['Participant Name'] || row['ParticipantName'] || row['participantName'] || 'Unknown', 100);
-          const eventName = sanitizeString(row['Event Name'] || row['EventName'] || row['eventName'] || 'Unknown Event', 200);
-          const date = sanitizeString(row['Date'] || row['date'] || row['Event Date'] || new Date().toISOString().split('T')[0], 50);
-          const position = sanitizeString(row['Position'] || row['position'] || '', 50);
+          const existingKey = existingCertMap[certNo];
 
-          const certData = {
-            certificateNo: certNo,
-            participantName: name,
-            eventName: eventName,
-            date: date,
-            position: position,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
+          if (existingKey) {
+            // Certificate exists — update it (especially to add regNo)
+            await db.ref(`certificates/${existingKey}`).update({
+              participantName: name || existingData[existingKey].participantName,
+              eventName: eventName || existingData[existingKey].eventName,
+              date: date || existingData[existingKey].date,
+              position: position || existingData[existingKey].position,
+              regNo: regNo,
+              updatedAt: new Date().toISOString(),
+            });
+            updatedCount++;
+          } else {
+            // New certificate — create it
+            const certData = {
+              certificateNo: certNo,
+              participantName: name,
+              eventName: eventName,
+              date: date,
+              position: position,
+              regNo: regNo,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            };
 
-          const newCertRef = db.ref('certificates').push();
-          await newCertRef.set(certData);
-
-          existingCertNos.add(certNo);
-          successCount++;
+            const newCertRef = db.ref('certificates').push();
+            await newCertRef.set(certData);
+            existingCertMap[certNo] = newCertRef.key;
+            successCount++;
+          }
         } catch (err) {
           errorCount++;
           errors.push(`Row ${i + 1}: Processing error`);
@@ -891,11 +961,11 @@ export default async function handler(req, res) {
 
       return res.status(200).json({
         success: true,
-        message: `Successfully imported ${successCount} certificates.`,
+        message: `Imported ${successCount} new, updated ${updatedCount} existing certificates.`,
         stats: {
           total: certificates.length,
           success: successCount,
-          duplicates: duplicateCount,
+          updated: updatedCount,
           errors: errorCount,
         },
         errorDetails: errors.length > 0 ? errors.slice(0, 50) : undefined
@@ -906,12 +976,12 @@ export default async function handler(req, res) {
       await requireAdmin(req);
       const certId = path.split('/')[2];
 
-      const allowedFields = ['certificateNo', 'participantName', 'eventName', 'date', 'position'];
+      const allowedFields = ['certificateNo', 'participantName', 'eventName', 'date', 'position', 'regNo', 'certificateUrl'];
       const sanitizedUpdate = { updatedAt: new Date().toISOString() };
       for (const [key, value] of Object.entries(body)) {
         if (allowedFields.includes(key)) {
           if (typeof value === 'string') {
-            sanitizedUpdate[key] = sanitizeString(value, 200);
+            sanitizedUpdate[key] = sanitizeString(value, 1000);
           } else {
             sanitizedUpdate[key] = value;
           }

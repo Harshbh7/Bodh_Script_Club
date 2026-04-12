@@ -10,7 +10,8 @@ import {
   LogOut,
   ChevronRight,
   LayoutDashboard,
-  Home
+  Home,
+  Award
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
@@ -21,6 +22,7 @@ const AdminSidebar = ({ activeTab, onTabChange, onLogout }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'events', label: 'Events', icon: Calendar },
+    { id: 'certificates', label: 'Certificates', icon: Award },
     { id: 'submissions', label: 'Join Requests', icon: UserPlus },
     { id: 'members', label: 'Team Members', icon: Users },
     { id: 'testimonials', label: 'Testimonials', icon: MessageSquare },

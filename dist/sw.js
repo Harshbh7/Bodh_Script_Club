@@ -85,7 +85,7 @@ define(['./workbox-ca84f546'], (function (workbox) { 'use strict';
     "revision": "cba1bd5a5c8c74b4129026d76a48f436"
   }, {
     "url": "index.html",
-    "revision": "2f9cf2070dcab461dbbf1f33fd1d3b73"
+    "revision": "d4c4a3d926f2ec1e236809594c2db82f"
   }, {
     "url": "JoinNow.png",
     "revision": "348c5bbf58eccd3d1ecee5e83a6b5962"
@@ -96,19 +96,19 @@ define(['./workbox-ca84f546'], (function (workbox) { 'use strict';
     "url": "assets/vendor.PkdSrrgd.js",
     "revision": null
   }, {
-    "url": "assets/ui.D9zJJi6w.js",
+    "url": "assets/ui.Bt-V8FmC.js",
     "revision": null
   }, {
-    "url": "assets/index.es.DcuV5cfH.js",
+    "url": "assets/jszip.min.DffPL0bB.js",
     "revision": null
   }, {
-    "url": "assets/index.DzUa0U57.js",
+    "url": "assets/index.es.Dh3jE0Gs.js",
     "revision": null
   }, {
-    "url": "assets/index.BqaDIhZK.css",
+    "url": "assets/index.NK-3J8yF.css",
     "revision": null
   }, {
-    "url": "assets/imageUpload.DKGmK-D5.js",
+    "url": "assets/index.DGI52kqq.js",
     "revision": null
   }, {
     "url": "assets/html2canvas.esm.BPY6V10C.js",

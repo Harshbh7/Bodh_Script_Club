@@ -190,4 +190,14 @@ export const testimonialsAPI = {
   delete: (id) => api.delete(`/testimonials/${id}`),
 };
 
+// Certificates API
+export const certificatesAPI = {
+  verify: (registrationNo) => api.post('/certificates/verify', { registrationNo }),
+  getAll: () => api.get('/certificates'),
+  create: (data) => api.post('/certificates', data),
+  bulkUpload: (certificates) => api.post('/certificates/bulk', { certificates }),
+  update: (id, data) => api.put(`/certificates/${id}`, data),
+  delete: (id) => api.delete(`/certificates/${id}`),
+};
+
 export default api;
