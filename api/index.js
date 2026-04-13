@@ -779,10 +779,15 @@ export default async function handler(req, res) {
         return res.status(404).json({ message: 'Certificate not found. Please check your registration number.' });
       }
 
-      const certData = Object.values(certsSnapshot.val())[0];
+      const certsData = certsSnapshot.val();
+      const certificates = Object.keys(certsData).map(key => ({
+        id: key,
+        ...certsData[key]
+      }));
+
       return res.json({
         valid: true,
-        certificate: certData
+        certificates: certificates
       });
     }
 
