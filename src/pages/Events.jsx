@@ -34,7 +34,7 @@ const Events = () => {
   const [showVerifyModal, setShowVerifyModal] = useState(false);
   const [verifyCertNo, setVerifyCertNo] = useState('');
   const [verifying, setVerifying] = useState(false);
-  const [verifyResult, setVerifyResult] = useState(null);
+  const [verifyResults, setVerifyResults] = useState([]);
   const [verifyError, setVerifyError] = useState('');
 
   const { isAuthenticated } = useAuth();
@@ -229,12 +229,12 @@ const Events = () => {
 
     setVerifying(true);
     setVerifyError('');
-    setVerifyResult(null);
+    setVerifyResults([]);
 
     try {
       const response = await certificatesAPI.verify(verifyCertNo);
       if (response.data.valid) {
-        setVerifyResult(response.data.certificate);
+        setVerifyResults(response.data.certificates || [response.data.certificate]);
       }
     } catch (error) {
       setVerifyError(error.response?.data?.message || 'Registration number not found. Please check your registration number.');
@@ -367,7 +367,7 @@ const Events = () => {
             <button 
               onClick={() => {
                 setVerifyCertNo('');
-                setVerifyResult(null);
+                setVerifyResults([]);
                 setVerifyError('');
                 setShowVerifyModal(true);
               }}
@@ -774,81 +774,87 @@ const Events = () => {
                 </div>
               )}
 
-              {verifyResult && (
+              {verifyResults && verifyResults.length > 0 && (
                 <div className="animate-fadeIn">
-                  <div className={`flex flex-col items-center justify-center py-6 mb-4 rounded-2xl ${theme === 'dark' ? 'bg-gradient-to-br from-green-500/10 to-emerald-500/5' : 'bg-green-50'}`}>
-                    <CheckCircle size={48} className={`mb-2 ${theme === 'dark' ? 'text-green-400' : 'text-green-500'}`} />
-                    <span className={`text-xl font-heading font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>Verified Successfully</span>
+                  <div className={`flex flex-col items-center justify-center py-6 mb-6 rounded-2xl sticky -top-6 z-10 backdrop-blur-md ${theme === 'dark' ? 'bg-gradient-to-br from-green-500/20 to-emerald-500/10 border-b border-green-500/20' : 'bg-green-50/90 border-b border-green-100'}`}>
+                    <CheckCircle size={40} className={`mb-2 ${theme === 'dark' ? 'text-green-400' : 'text-green-500'}`} />
+                    <span className={`text-xl font-heading font-bold text-center px-4 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
+                      {verifyResults.length} Certificate{verifyResults.length > 1 ? 's' : ''} Found
+                    </span>
                   </div>
                   
-                  <div className={`space-y-4 rounded-2xl p-6 border ${theme === 'dark' ? 'bg-black/40 border-gray-800' : 'bg-gray-50 border-gray-100'}`}>
-                    <div>
-                      <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Participant</p>
-                      <p className={`text-lg font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{verifyResult.participantName}</p>
-                    </div>
-                    <div>
-                      <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Event Name</p>
-                      <p className={`font-body font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{verifyResult.eventName}</p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Date</p>
-                        <p className={`font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{verifyResult.date}</p>
-                      </div>
-                      <div>
-                        <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Reg No.</p>
-                        <p className={`font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{verifyResult.regNo || '-'}</p>
-                      </div>
-                    </div>
-                    {verifyResult.position && (
-                      <div className="mt-4">
-                        <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Position</p>
-                        <span className={`inline-block px-2 py-0.5 rounded text-sm font-bold ${theme === 'dark' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' : 'bg-yellow-100 text-yellow-700'}`}>
-                          {verifyResult.position}
-                        </span>
-                      </div>
-                    )}
-
-                    {verifyResult.certificateUrl ? (
-                      <div className="mt-6 space-y-4">
-                        {/* Certificate Preview (if image) */}
-                        {verifyResult.certificateUrl.match(/\.(jpeg|jpg|gif|png|webp)/i) && (
-                          <div className={`relative overflow-hidden rounded-xl border ${
-                            theme === 'dark' ? 'border-gray-700 bg-black/50' : 'border-gray-200 bg-white'
-                          }`}>
-                            <img 
-                              src={verifyResult.certificateUrl} 
-                              alt="Certificate Preview" 
-                              className="w-full h-auto cursor-pointer hover:scale-[1.02] transition-transform duration-300"
-                              onClick={() => window.open(verifyResult.certificateUrl, '_blank')}
-                            />
-                            <div className="absolute top-2 right-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded-full backdrop-blur-sm">
-                              Preview
-                            </div>
+                  <div className="space-y-6 pb-6">
+                    {verifyResults.map((cert) => (
+                      <div key={cert.id || cert.certificateNo} className={`space-y-4 rounded-2xl p-6 border shadow-sm ${theme === 'dark' ? 'bg-black/40 border-gray-800' : 'bg-white border-gray-100'}`}>
+                        <div>
+                          <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Participant</p>
+                          <p className={`text-lg font-heading font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{cert.participantName}</p>
+                        </div>
+                        <div>
+                          <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Event Name</p>
+                          <p className={`font-body font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{cert.eventName}</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Date</p>
+                            <p className={`font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{cert.date}</p>
+                          </div>
+                          <div>
+                            <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Reg No.</p>
+                            <p className={`font-body ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{cert.regNo || '-'}</p>
+                          </div>
+                        </div>
+                        {cert.position && (
+                          <div className="mt-4">
+                            <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Position</p>
+                            <span className={`inline-block px-2 py-0.5 rounded text-sm font-bold ${theme === 'dark' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' : 'bg-yellow-100 text-yellow-700'}`}>
+                              {cert.position}
+                            </span>
                           </div>
                         )}
 
-                        <a 
-                          href={verifyResult.certificateUrl} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-heading font-bold transition-all ${
-                            theme === 'dark' 
-                              ? 'bg-neon-blue text-white shadow-neon hover:shadow-neon-lg' 
-                              : 'bg-blue-600 text-white shadow-lg hover:bg-blue-700'
-                          }`}
-                        >
-                          <Download size={18} />
-                          Download Certificate
-                        </a>
+                        {cert.certificateUrl ? (
+                          <div className="mt-6 space-y-4 pt-4 border-t border-gray-200 dark:border-gray-800">
+                            {/* Certificate Preview (if image) */}
+                            {cert.certificateUrl.match(/\.(jpeg|jpg|gif|png|webp)/i) && (
+                              <div className={`relative overflow-hidden rounded-xl border ${
+                                theme === 'dark' ? 'border-gray-700 bg-black/50' : 'border-gray-200 bg-white'
+                              }`}>
+                                <img 
+                                  src={cert.certificateUrl} 
+                                  alt="Certificate Preview" 
+                                  className="w-full h-auto cursor-pointer hover:scale-[1.02] transition-transform duration-300"
+                                  onClick={() => window.open(cert.certificateUrl, '_blank')}
+                                />
+                                <div className="absolute top-2 right-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded-full backdrop-blur-sm">
+                                  Preview
+                                </div>
+                              </div>
+                            )}
+
+                            <a 
+                              href={cert.certificateUrl} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-heading font-bold transition-all ${
+                                theme === 'dark' 
+                                  ? 'bg-neon-blue text-white shadow-neon hover:shadow-neon-lg' 
+                                  : 'bg-blue-600 text-white shadow-lg hover:bg-blue-700'
+                              }`}
+                            >
+                              <Download size={18} />
+                              Download Certificate
+                            </a>
+                          </div>
+                        ) : (
+                          <div className={`mt-6 p-4 rounded-xl text-center border ${
+                            theme === 'dark' ? 'bg-gray-800/50 border-gray-700 text-gray-400' : 'bg-gray-50 border-gray-200 text-gray-500'
+                          }`}>
+                            <p className="text-sm font-body italic">Certificate file has not been uploaded yet.</p>
+                          </div>
+                        )}
                       </div>
-                    ) : (
-                      <div className={`mt-6 p-4 rounded-xl text-center border ${
-                        theme === 'dark' ? 'bg-gray-800/50 border-gray-700 text-gray-400' : 'bg-gray-50 border-gray-200 text-gray-500'
-                      }`}>
-                        <p className="text-sm font-body italic">Certificate file has not been uploaded yet.</p>
-                      </div>
-                    )}
+                    ))}
                   </div>
                 </div>
               )}
